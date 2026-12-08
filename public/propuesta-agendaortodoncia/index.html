@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dr. Jesús Ibarra · Ortodoncia en Durango</title>
+<meta name="description" content="Ortodoncia para niños, adolescentes y adultos en Durango. Consultorio en Analco y sábados en CDent Súchil.">
+<meta name="theme-color" content="#FFFFFF">
+<!-- Favicon y avatar: tres marcas de la regla (6, 6 y 20 px, trazo de 1.5 px, paso de 4 px) en blanco sobre #14213D -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314213D'/%3E%3Cpath d='M12 26v-6M16 26v-6M20 26V6' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+<!--
+  Maqueta v2.2 de la landing (#/). Estática, sin frameworks; un solo script (la barra cambia «Agendar» a bloque sólido).
+  Contrato: ../REDISENO.md (dirección «Regla y bata»: azul marino y blanco, los colores del uniforme y la bata del doctor).
+  Ronda 3: se aplicó la crítica de la ronda 2 (REDISENO.md, «Registro de crítica»). La regla es el gesto propio:
+    logotipo, favicon, base del héroe, pasos de la valoración y barra de progreso del flujo.
+  Tipografía: Sistema 01 (Newsreader + Host Grotesk + Fragment Mono), Google Fonts, SIL OFL.
+  Imagen: escenario (a) con ../assets/fotos (ver LEEME.md y REDISENO.md §6). Cuatro fotos, cada una con un trabajo:
+    héroe en marino (confianza), arcos (detalle: crecimiento), retrato a color (credenciales) y espejo/explorador (oficio).
+    FOTOS DE PROTOTIPO GENERADAS CON IA A PARTIR DE FOTOS REALES DEL DOCTOR; APROBAR O REEMPLAZAR ANTES DE PUBLICAR.
+  Datos de seed.js: nombre, Consultorio Analco, CDent Súchil, valoración $400 (de ejemplo), próxima visita a Súchil
+  (primer sábado próximo; en la app sale de sedes[].visitDays). Institución y cédula: «[por capturar]» hasta capturarlas;
+  mientras digan eso, la página no se publica (REDISENO.md §8).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Host+Grotesk:wght@400;500&family=Fragment+Mono&display=swap">
+<style>
+  /* ============ Tokens (REDISENO.md §3, §4, §5) ============ */
+  :root {
+    --marino: #14213D;         /* marca: texto, bandas, botón sobre claro · 15.97:1 con blanco */
+    --marino-hover: #22335A;   /* botón sobre claro al pasar el cursor · blanco 12.43:1 */
+    --blanco: #FFFFFF;         /* fondo principal; texto y botón sobre marino */
+    --blanco-frio: #F4F6FA;    /* banda alterna · marino 14.76:1 */
+    --niebla: #E8EDF4;         /* gris azulado claro: hover, filete de la barra · marino 13.58:1 */
+    --pizarra: #3F4A63;        /* texto secundario sobre claro · 8.86 blanco / 8.19 blanco frío */
+    --bruma: #B4BED1;          /* texto secundario sobre marino · 8.54:1 */
+    --filete: #14213D;         /* filete de 1 px sobre claro */
+    --filete-noche: #3A4766;   /* filete de 1 px sobre marino (decorativo, 1.73:1) */
+
+    --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --sans: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "Fragment Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    /* Tamaños de contenido; la barra suma su propia capa (logotipo, descriptor y «Agendar» compacto) */
+    --t-etiqueta: 13px;
+    --t-cuerpo: 18px;
+    --t-titulo: 27px;
+    --t-h2: clamp(42px, 5.6vw, 80px);
+    --t-display: clamp(58px, 10.6vw, 152px);
+    --t-cifra: clamp(200px, 22vw, 300px);    /* solo el «7»: 200 en celular y tableta, 282 a 1280 */
+    --t-marca: 21px;
+    --t-marca-desc: 12px;
+    --t-barra-cta: 16px;
+
+    --m: 20px;     /* margen lateral */
+    --g: 16px;     /* medianil */
+    --sec: 96px;   /* aire vertical de sección */
+    --barra: 56px;
+
+    /* La regla: marca corta de 6 px cada 8 px y larga de 20 px cada 40 px, trazo de 1 px (horizontal y vertical) */
+    --regla: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg stroke='%23000' stroke-width='1'%3E%3Cpath d='M.5 0v20M8.5 0v6M16.5 0v6M24.5 0v6M32.5 0v6'/%3E%3C/g%3E%3C/svg%3E");
+    --regla-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='40'%3E%3Cg stroke='%23000' stroke-width='1'%3E%3Cpath d='M0 .5h20M0 8.5h6M0 16.5h6M0 24.5h6M0 32.5h6'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  @media (min-width: 768px)  { :root { --m: 40px; --g: 24px; --sec: 128px; --barra: 64px; } }
+  @media (min-width: 1024px) { :root { --t-cuerpo: 20px; --t-titulo: 32px; --t-marca: 24px; --m: 64px; --g: 32px; --sec: 160px; --barra: 72px; } }
+
+  /* ============ Base ============ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--barra); }
+  body { margin: 0; background: var(--blanco); color: var(--marino);
+         font: 400 var(--t-cuerpo)/1.45 var(--sans); letter-spacing: -0.011em;
+         -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  h1, h2, h3, p, dl, dd, dt, ol, ul, figure { margin: 0; }
+  p, dd { text-wrap: pretty; }   /* sin viudas: nunca una palabra sola en el último renglón */
+  h1, h2 { text-wrap: balance; }
+  ol, ul { padding: 0; list-style: none; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  ::selection { background: var(--marino); color: var(--blanco); }
+  .nowrap { white-space: nowrap; }
+
+  .wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--m); }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--g); }
+  @media (min-width: 768px)  { .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+
+  .marino { background: var(--marino); color: var(--blanco); }
+
+  /* Fotos: sin marco, sin sombra, sin radio. La figura fija la proporción (sin saltos) y la imagen la llena. */
+  .foto { overflow: hidden; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ============ Tipografía: 3 familias, 6 cortes ============ */
+  .display  { font: 300 var(--t-display)/0.92 var(--serif); letter-spacing: -0.035em; }
+  .h2       { font: 300 var(--t-h2)/1 var(--serif); letter-spacing: -0.025em; text-wrap: balance; }
+  .titulo   { font: 400 var(--t-titulo)/1.15 var(--serif); letter-spacing: -0.012em; }
+  .cuerpo   { font: 400 var(--t-cuerpo)/1.45 var(--sans); letter-spacing: -0.011em; }
+  .etiqueta { font: 400 var(--t-etiqueta)/1.45 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  /* Datos verificables (precio, fechas, horarios): siempre mono, cifras tabulares */
+  .dato     { font: 400 var(--t-cuerpo)/1.3 var(--mono); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .cifra    { font: 300 var(--t-cifra)/0.78 var(--serif); letter-spacing: -0.045em; font-variant-numeric: lining-nums; }
+  .gris { color: var(--pizarra); }
+  .marino .gris { color: var(--bruma); }
+
+  /* ============ Acción: un botón, un enlace. Sin acento: el botón es la inversión de su banda ============ */
+  .boton { display: inline-flex; align-items: center; justify-content: space-between; gap: 32px;
+           min-height: 60px; padding: 0 24px; border-radius: 0; background: var(--marino); color: var(--blanco);
+           font: 500 var(--t-cuerpo)/1 var(--sans); letter-spacing: -0.005em; text-decoration: none; white-space: nowrap;
+           transition: background-color 200ms ease-out; }
+  .boton:hover { background: var(--marino-hover); }
+  .marino .boton { background: var(--blanco); color: var(--marino); }
+  .marino .boton:hover { background: var(--niebla); }
+  .flecha { position: relative; display: inline-block; width: 36px; height: 1px; background: currentColor; transition: transform 200ms ease-out; }
+  .flecha::after { content: ""; position: absolute; right: 0; top: -4px; width: 8px; height: 8px;
+                   border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); transform-origin: 100% 0; }
+  .boton:hover .flecha { transform: translateX(6px); }
+  .enlace { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .enlace:hover { text-decoration-thickness: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--marino); outline-offset: 3px; }
+  .marino a:focus-visible { outline-color: var(--blanco); }
+  .saltar { position: absolute; left: var(--m); top: -80px; z-index: 30; padding: 14px 18px; background: var(--marino); color: var(--blanco); }
+  .saltar:focus { top: 8px; }
+
+  /* La regla: firma de la marca (marca, avance y medida). Máscara SVG en currentColor, trazo al 100 %.
+     Vive en el logotipo (marca larga), el favicon, la base del héroe, los pasos de la valoración y el flujo. */
+  .regla { height: 20px; background: currentColor;
+           -webkit-mask: var(--regla) repeat-x var(--m) 0 / 40px 20px;
+                   mask: var(--regla) repeat-x var(--m) 0 / 40px 20px; }
+  .regla--base { transform: scaleY(-1); } /* las marcas suben desde el borde, como el canto de una regla */
+
+  /* ============ Barra superior (blanca): logotipo y «Agendar» ============ */
+  .barra { position: sticky; top: 0; z-index: 20; background: var(--blanco); color: var(--marino); border-bottom: 1px solid var(--niebla); }
+  .barra .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--barra); }
+  /* Lockup: nombre · marca larga de la regla (1 × 20 px, apoyada en la línea base) · descriptor. 12 px a cada lado. */
+  .marca { display: inline-flex; align-items: baseline; gap: 12px; text-decoration: none; white-space: nowrap; }
+  .marca__nombre { font: 400 var(--t-marca)/1 var(--serif); letter-spacing: -0.02em; }
+  .marca__regla { display: inline-block; width: 1px; height: 20px; background: currentColor; }
+  .marca__desc { display: none; font: 400 var(--t-marca-desc)/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--pizarra); }
+  @media (min-width: 768px) { .marca__desc { display: inline; } }
+  /* «Agendar»: enlace mientras algún botón de banda (héroe, valoración o cierre) está a la vista; bloque sólido
+     marino cuando no se ve ninguno (script al final). La caja es la misma en los dos estados: no hay salto. */
+  .barra__cta { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 0;
+                font: 500 var(--t-barra-cta)/1 var(--sans); letter-spacing: -0.005em;
+                text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em;
+                transition: background-color 200ms ease-out, color 200ms ease-out; }
+  .barra__cta--solido { background: var(--marino); color: var(--blanco); text-decoration: none; }
+  .barra__cta--solido:hover { background: var(--marino-hover); }
+
+  /* ============ 1 · Héroe (marino + doctor-hero-marino.jpg) ============
+     <1024: la foto en franja arriba (alto clamp 240–300 px), el doctor a la derecha y el texto debajo, sobre marino.
+     ≥1024: la foto a sangre en todo el héroe; el doctor a la derecha y el titular sobre el fondo vacío (col. 1–7). */
+  .heroe { position: relative; }
+  .heroe__foto { display: block; height: clamp(240px, 32svh, 300px); overflow: hidden; }
+  /* Celular: recorte de cabeza a pecho (rostro ≈ 100 px). La base de la franja cae donde el fondo de la foto ya es
+     casi #14213D; contrast(.95) solo en la maqueta lo termina de llevar a la banda. En producción se exporta así. */
+  .heroe__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 88% 0;
+                     transform: scale(1.45); transform-origin: 88% 0; filter: contrast(0.95); }
+  .heroe__capa { display: grid; padding-block: 20px 20px; }
+  .heroe__titulo span, .heroe__titulo em { display: block; }
+  .heroe__titulo em { font-style: italic; letter-spacing: -0.03em; }
+  .heroe__pie { display: grid; gap: 16px; margin-top: 20px; }
+  .heroe__apoyo { color: var(--bruma); }
+  .heroe__pie .boton { width: 100%; }
+  .heroe__base { margin-top: 16px; }
+  .ficha { display: grid; }
+  .ficha > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+                 padding-block: 11px; border-bottom: 1px solid var(--filete-noche); }
+  .ficha > div:first-child { padding-top: 4px; }
+  .ficha dt { color: var(--bruma); }
+  .ficha dd { color: var(--blanco); }
+  @media (min-width: 768px) {
+    .heroe__foto { height: clamp(320px, 42svh, 460px); }
+    .heroe__foto img { transform: scale(1.15); }
+    .heroe__capa { padding-block: 40px 32px; }
+    .heroe__pie { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--g); margin-top: 32px; }
+    .heroe__apoyo { grid-column: 1 / span 4; align-self: end; max-width: 30ch; }
+    .heroe__pie .boton { grid-column: 5 / span 4; align-self: end; }
+    .heroe__base { margin-top: 48px; }
+    .ficha { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g); }
+    .ficha > div, .ficha > div:first-child { display: block; border-bottom: 0; border-top: 1px solid var(--filete-noche); padding-block: 14px 0; }
+    .ficha dd { margin-top: 6px; }
+  }
+  @media (min-width: 1024px) {
+    .heroe { display: flex; flex-direction: column; min-height: calc(100svh - var(--barra) - 1px); } /* 1 px: filete de la barra */
+    .heroe__foto { position: absolute; inset: 0; height: auto; }
+    /* Recorte: la cabeza nunca se corta arriba; si sobra ancho, se pierde fondo y no doctor. Sin filtro: la foto
+       cubre todo el héroe y no hay costura con la banda. */
+    .heroe__foto img { object-position: 80% 0; transform: none; filter: none; }
+    .heroe__capa { position: relative; flex: 1; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto;
+                   gap: 32px var(--g); padding-block: 40px 32px; }
+    .heroe__texto { grid-column: 1 / span 7; }
+    .heroe__base { grid-column: 1 / span 6; align-self: end; margin-top: 0; }
+    /* Apoyo en un renglón (34em caben en las col. 1–7 desde 1280) y el botón debajo, a 24 px, en todo escritorio */
+    .heroe__pie { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; margin-top: 32px; }
+    .heroe__apoyo { max-width: 34em; }
+    .heroe__apoyo, .heroe__pie .boton { align-self: auto; }
+    .heroe__pie .boton { width: auto; }
+    /* Si un rótulo de la ficha ocupa dos líneas (1024–1279), los datos siguen alineados abajo */
+    .ficha > div, .ficha > div:first-child { display: flex; flex-direction: column; justify-content: space-between; }
+  }
+  /* Franja marino propia: la regla se lee completa aunque pase por la bata blanca */
+  .heroe__regla { position: relative; background: var(--marino); color: var(--blanco); }
+
+  /* Única animación de la página: el titular sube una vez. Precios, fechas, cédula y fotos nunca se animan. */
+  @media (prefers-reduced-motion: no-preference) {
+    .heroe__titulo span, .heroe__titulo em { animation: subir 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .heroe__titulo em { animation-delay: 140ms; }
+    @keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* ============ Secciones ============ */
+  .seccion { padding-block: var(--sec); }
+
+  /* 2 · Siete años (blanco frío) + arcos. Placa 1:1 fundida: el fondo de la foto es el de la banda. Domina el «7». */
+  .siete { padding-block: 72px; background: var(--blanco-frio); }
+  .siete__h .cifra, .siete__h .h2 { display: block; }
+  .siete__txt { display: grid; gap: 16px; }
+  .siete__txt .etiqueta a { text-decoration: underline; text-underline-offset: 0.3em; }
+  .siete__foto { aspect-ratio: 1; }
+  /* Recorte 1:1 con el arco exterior al ~85 % del ancho de la placa. El filtro solo existe en la maqueta: lleva el
+     fondo de la foto (#EEF1F8) al blanco frío (#F4F6FA, ±3). En producción se exporta así y sin filtro. */
+  .siete__foto img { object-position: 50% 45%; transform: scale(1.19); filter: brightness(1.025) saturate(0.7); }
+  /* Celular: fila 1 = «7» (col. 1–2) y placa 1:1 (col. 3–4) con su borde inferior en la línea base del 7;
+     fila 2 = H2 a todo lo ancho; fila 3 = apoyo y fuente. */
+  @media (max-width: 767px) {
+    .siete__h { grid-column: 1 / -1; grid-row: 1 / span 2; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+    .siete__h .cifra { grid-column: 1 / span 2; grid-row: 1; align-self: end; }
+    .siete__h .h2 { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }
+    /* 0.155 em: distancia medida (canvas) entre la línea base del 7 y el borde inferior de su caja con lh .78 */
+    .siete__foto { grid-column: 3 / span 2; grid-row: 1; align-self: end; margin-bottom: calc(var(--t-cifra) * 0.155); }
+    .siete__txt { grid-column: 1 / -1; grid-row: 3; margin-top: 24px; }
+  }
+  @media (min-width: 768px) {
+    .siete__h { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: end; }
+    .siete__h .cifra { grid-column: 1 / span 2; }
+    .siete__h .h2 { grid-column: 3 / -1; padding-bottom: 0.04em; }
+    .siete__txt { grid-column: 3 / -1; margin-top: 24px; }
+    .siete__foto { grid-column: 5 / -1; margin: 40px calc(-1 * var(--m)) 0 0; }
+  }
+  @media (min-width: 1024px) {
+    .siete { padding-block: 120px; }
+    .siete__h { grid-column: 1 / span 8; }
+    .siete__h .cifra { grid-column: 1 / span 3; }
+    .siete__h .h2 { grid-column: 4 / span 5; }
+    .siete__txt { grid-column: 4 / span 5; grid-row: 2; align-self: start; margin-top: 40px; }
+    /* Borde superior a la altura de mayúscula del H2: el H2 es más alto que el «7» y arranca arriba de la fila;
+       la mayúscula queda 0.025 em abajo del borde de su caja (medido con canvas a 1024, 1280 y 1440). */
+    .siete__foto { grid-column: 9 / span 4; grid-row: 1 / span 2; align-self: start; margin: calc(var(--t-h2) * 0.025) 0 0; }
+  }
+
+  /* 3 · Doctor (blanco). Retrato a color junto al nombre y el sello legal: credenciales con cara.
+     Recorte de la cabeza al pecho, estático (sin animación): rostro ≈ 125 px a 1280 y ≈ 78 px a 375. */
+  .doctor__foto { grid-column: 1 / span 3; margin-left: calc(-1 * var(--m)); aspect-ratio: 4 / 5; }
+  .doctor__foto img { object-position: 50% 0; transform: scale(1.55); transform-origin: 50% 6%; }
+  .doctor__texto { grid-column: 1 / -1; margin-top: 32px; }
+  .doctor__frase { margin-top: 20px; max-width: 30ch; color: var(--pizarra); }
+  .doctor__sello { margin-top: 28px; color: var(--pizarra); display: grid; gap: 4px; }
+  @media (min-width: 768px) {
+    .doctor__foto { grid-column: 1 / span 4; }
+    .doctor__texto { grid-column: 5 / -1; margin-top: 0; align-self: end; }
+  }
+  @media (min-width: 1024px) {
+    .doctor__foto { grid-column: 1 / span 5; margin-left: 0; }
+    .doctor__texto { grid-column: 7 / -1; }
+    .doctor__frase { margin-top: 32px; }
+    .doctor__sello { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 0 28px; }
+  }
+
+  /* 4 · Valoración (marino). Domina el precio, sin ser el texto más grande de la página. Los 3 pasos van sobre la
+     regla: tres marcas largas de 40 px (0 %, 50 % y 100 %) y bajo cada una su número y su paso. */
+  .valoracion { padding-block: 72px; }
+  /* «$400» a --t-display (58 / 81 / 136 / 152): domina su banda, pero el H1 vuelve a ser el texto más grande
+     (empatan). --t-cifra queda solo para el «7». */
+  .val__precio { font: 300 var(--t-display)/0.9 var(--serif); letter-spacing: -0.035em; font-variant-numeric: lining-nums; white-space: nowrap; }
+  .val__pasos .etiqueta { display: block; color: var(--bruma); }
+  .val__pasos .titulo { margin-top: 4px; }
+  .val__pasos li { position: relative; }
+  .val__pasos li::before { content: ""; position: absolute; background: currentColor; } /* la marca larga del paso */
+  .val__accion { display: grid; gap: 16px; }
+  .val__accion .boton { width: 100%; }
+  /* Celular: H2; «$400» (col. 1–2) junto a la placa (col. 3–4, a sangre); la regla vertical en la col. 1 con los
+     pasos alineados a sus marcas largas, 72 px entre uno y otro; botón. */
+  @media (max-width: 767px) {
+    .val__h { grid-column: 1 / -1; grid-row: 1; }
+    .val__precio { grid-column: 1 / span 2; grid-row: 2; margin-top: 28px; }
+    /* Borde superior a la altura de mayúscula de «$400»: con lh .9 la mayúscula sube 0.035 em sobre su caja (canvas) */
+    .val__foto { grid-column: 3 / span 2; grid-row: 2; align-self: start; aspect-ratio: 4 / 5;
+                 margin: calc(28px - var(--t-display) * 0.035) calc(-1 * var(--m)) 0 0; }
+    /* Paso de 128 px (56 de texto + 72 de aire): múltiplo de 8, así cada marca larga cae sobre una marca de la regla */
+    .val__pasos { grid-column: 1 / -1; grid-row: 3; margin-top: 56px; position: relative; }
+    .val__pasos::before { content: ""; position: absolute; left: 0; top: 9px; width: 20px; height: 257px; background: currentColor;
+      -webkit-mask: var(--regla-v) repeat-y 0 0 / 20px 40px; mask: var(--regla-v) repeat-y 0 0 / 20px 40px; }
+    .val__pasos li { min-height: 56px; padding-left: calc((100% - 3 * var(--g)) / 4 + var(--g)); }  /* el texto arranca en la col. 2 */
+    .val__pasos li:not(:last-child) { height: 128px; }
+    .val__pasos li::before { left: 0; top: 9px; width: 40px; height: 1px; }      /* a media altura de «01» */
+    .val__accion { grid-column: 1 / -1; grid-row: 4; margin-top: 48px; }
+  }
+  /* Tableta y escritorio: precio y botón a la izquierda; la placa a la derecha baja hasta la regla; la regla
+     a todo lo ancho, con los pasos colgando de sus marcas largas (el 3.º alineado a la derecha). */
+  @media (min-width: 768px) {
+    .valoracion { padding-block: 96px; }
+    .val { grid-template-rows: auto auto 1fr auto; }
+    .val__h { grid-column: 1 / span 4; grid-row: 1; }
+    .val__precio { grid-column: 1 / span 4; grid-row: 2; margin-top: 40px; }
+    .val__accion { grid-column: 1 / span 4; grid-row: 3; align-self: end; margin: 40px 0 48px; }
+    .val__accion .boton { width: auto; justify-self: start; }
+    /* Borde superior a la altura de mayúscula del H2 (0.025 em bajo su caja, como en «7 años») */
+    .val__foto { grid-column: 5 / -1; grid-row: 1 / span 3; align-self: start; aspect-ratio: 4 / 5; margin-top: calc(var(--t-h2) * 0.025); }
+    .val__pasos { grid-column: 1 / -1; grid-row: 4; position: relative; display: grid; grid-template-columns: 1fr 1fr; padding-top: 52px; }
+    .val__pasos::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 20px; background: currentColor;
+      -webkit-mask: var(--regla) repeat-x 0 0 / 40px 20px; mask: var(--regla) repeat-x 0 0 / 40px 20px; }
+    .val__pasos li { grid-row: 1; }
+    .val__pasos li:nth-child(1) { grid-column: 1; }
+    .val__pasos li:nth-child(2) { grid-column: 2; }
+    .val__pasos li:nth-child(3) { grid-column: 2; justify-self: end; text-align: right; }
+    .val__pasos li::before { top: -52px; left: 0; width: 1px; height: 40px; }
+    .val__pasos li:nth-child(3)::before { left: auto; right: 0; }
+  }
+  @media (min-width: 1024px) {
+    .val__h, .val__precio, .val__accion { grid-column: 1 / span 7; }
+    .val__precio { margin-top: 48px; }
+    .val__accion { grid-template-columns: auto 1fr; align-items: center; gap: 32px; margin: 40px 0 56px; }
+    .val__foto { grid-column: 8 / -1; }
+  }
+
+  /* 5 · Lugares (blanco). Sin fotos de lugares: es texto. Nombre y dato sobre la misma línea base. */
+  .lugares__lista { margin-top: 56px; border-bottom: 1px solid var(--filete); }
+  .lugar { padding-block: 28px; border-top: 1px solid var(--filete); align-items: baseline; }
+  .lugar__dir { color: var(--pizarra); }
+  .lugar__dir a { color: var(--marino); }
+  .lugar__dato { text-align: right; white-space: nowrap; }
+  @media (max-width: 767px) {
+    .lugar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 12px; }
+    .lugar__nombre { grid-column: 1; grid-row: 1; }
+    .lugar__dato { grid-column: 2; grid-row: 1; }
+    .lugar__dir { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (min-width: 768px) {
+    .lugar > * { grid-row: 1; }
+    .lugar__nombre { grid-column: 1 / span 3; }
+    .lugar__dir { grid-column: 4 / span 3; }
+    .lugar__dato { grid-column: 7 / span 2; }
+  }
+  @media (min-width: 1024px) {
+    .lugares__lista { margin-top: 80px; }
+    .lugar { padding-block: 40px; }
+    .lugar__nombre { grid-column: 1 / span 4; }
+    .lugar__dir { grid-column: 5 / span 4; }
+    .lugar__dato { grid-column: 10 / span 3; }
+  }
+
+  /* 6 · Preguntas (blanco frío). Solo texto: título a la izquierda, preguntas desplazadas. */
+  .preguntas { background: var(--blanco-frio); }
+  .preguntas .h2 { grid-column: 1 / -1; }
+  .faq { grid-column: 1 / -1; margin-top: 40px; }
+  .faq > div { padding-block: 24px; border-top: 1px solid var(--filete); }
+  .faq > div:first-child { border-top: 0; padding-top: 0; }
+  .faq dd { margin-top: 10px; color: var(--pizarra); max-width: 34ch; }
+  @media (min-width: 1024px) {
+    .preguntas .h2 { grid-column: 1 / span 4; }
+    .faq { grid-column: 6 / span 7; margin-top: 0; }
+    .faq > div { padding-block: 32px; }
+  }
+
+  /* 7 · Cierre y pie (marino) */
+  .cierre__pie { margin-top: 40px; row-gap: 28px; }
+  .cierre__pie p { grid-column: 1 / -1; color: var(--bruma); max-width: 34ch; }
+  .cierre__accion { grid-column: 1 / -1; display: grid; gap: 18px; justify-items: start; }
+  .cierre__accion .boton { width: 100%; }
+  @media (min-width: 768px) {
+    .cierre__pie p { grid-column: 1 / span 4; }
+    .cierre__accion { grid-column: 5 / span 4; }
+  }
+  @media (min-width: 1024px) {
+    .cierre__pie { margin-top: 64px; }
+    .cierre__pie p { grid-column: 1 / span 5; }
+    .cierre__accion { grid-column: 9 / span 4; }
+  }
+  .pie .wrap { border-top: 1px solid var(--filete-noche); padding-block: 28px 40px; display: grid; gap: 12px; color: var(--bruma); }
+  .pie a { text-decoration: underline; text-underline-offset: 0.3em; }
+  @media (min-width: 1024px) { .pie .wrap { grid-template-columns: auto auto; justify-content: space-between; column-gap: 40px; } .pie .wrap > :last-child { text-align: right; } }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="wrap">
+    <a class="marca" href="#" aria-label="Dr. Jesús Ibarra, ortodoncia en Durango, inicio">
+      <span class="marca__nombre">Dr. Jesús Ibarra</span><span class="marca__regla" aria-hidden="true"></span><span class="marca__desc" aria-hidden="true">Ortodoncia · Durango</span>
+    </a>
+    <a class="barra__cta" id="barra-cta" href="/propuesta-agendaortodoncia/agendar.html">Agendar</a>
+  </div>
+</header>
+
+<main id="contenido">
+
+  <!-- 1 · Héroe (marino). El doctor en su uniforme es el ancla de confianza; el titular domina el texto. -->
+  <section class="heroe marino" aria-labelledby="h1">
+    <div class="heroe__foto">
+      <img src="/propuesta-agendaortodoncia/fotos/doctor-hero-marino.jpg" width="2400" height="1357" fetchpriority="high"
+           alt="El Dr. Jesús Rodríguez Ibarra, con bata blanca sobre uniforme azul marino">
+    </div>
+    <div class="wrap heroe__capa">
+      <div class="heroe__texto">
+        <h1 class="display heroe__titulo" id="h1"><span>Dientes derechos,</span> <em>a tiempo.</em></h1>
+        <div class="heroe__pie">
+          <p class="cuerpo heroe__apoyo">Ortodoncia para niños, adolescentes y adultos en Durango.</p>
+          <a class="boton" id="hero-cta" href="/propuesta-agendaortodoncia/agendar.html">Agendar valoración <span class="flecha" aria-hidden="true"></span></a>
+        </div>
+      </div>
+      <div class="heroe__base">
+        <dl class="ficha">
+          <div><dt class="etiqueta">Valoración</dt><dd class="dato">$400</dd></div>
+          <div><dt class="etiqueta">Consultorio Analco</dt><dd class="dato">Lun a sáb</dd></div>
+          <div><dt class="etiqueta">CDent Súchil</dt><dd class="dato">Sáb 12 dic</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="heroe__regla" aria-hidden="true"><div class="regla regla--base"></div></div>
+  </section>
+
+  <!-- 2 · A tiempo (blanco frío). Domina la cifra; tres arcos de menor a mayor dicen «crecimiento» sin palabras. -->
+  <section class="siete" aria-labelledby="t-siete">
+    <div class="wrap grid">
+      <h2 class="siete__h" id="t-siete"><span class="cifra">7</span> <span class="h2">años, a más tardar, para la primera revisión.</span></h2>
+      <div class="siete__txt">
+        <p class="cuerpo gris">Si nota algo, puede venir antes.</p>
+        <p class="etiqueta gris"><a href="https://aaoinfo.org/child-orthodontics/" rel="noopener">Fuente: Asociación Americana de Ortodoncia</a></p>
+      </div>
+      <figure class="foto siete__foto">
+        <img src="/propuesta-agendaortodoncia/fotos/detalle-arcos.jpg" width="1400" height="1750" loading="lazy" decoding="async"
+             alt="Tres arcos de alambre de ortodoncia, de menor a mayor">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3 · El doctor. Retrato y nombre. Aquí vive el sello legal (art. 19): nombre, institución y cédula. -->
+  <section class="seccion doctor" aria-labelledby="t-doc">
+    <div class="wrap grid">
+      <figure class="foto doctor__foto">
+        <img src="/propuesta-agendaortodoncia/fotos/doctor-retrato-vertical.jpg" width="1400" height="1750" loading="lazy" decoding="async"
+             alt="Retrato del Dr. Jesús Rodríguez Ibarra, con bata blanca sobre uniforme azul marino">
+      </figure>
+      <div class="doctor__texto">
+        <h2 class="h2 doctor__nombre" id="t-doc">Dr. Jesús <br>Rodríguez Ibarra</h2>
+        <p class="cuerpo doctor__frase">Le atiende en persona y explica sin tecnicismos.</p>
+        <p class="etiqueta doctor__sello"><span>Título: [por capturar]</span><span>Cédula profesional [por capturar]</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · La valoración (marino). Domina el precio; los pasos van sobre la regla. -->
+  <section class="valoracion marino" id="valoracion" aria-labelledby="t-val">
+    <div class="wrap grid val">
+      <h2 class="h2 val__h" id="t-val">La valoración</h2>
+      <p class="val__precio">$400</p>
+      <figure class="foto val__foto">
+        <img src="/propuesta-agendaortodoncia/fotos/detalle-espejo-explorador.jpg" width="1400" height="1750" loading="lazy" decoding="async"
+             alt="Espejo y explorador dentales, uno junto al otro">
+      </figure>
+      <ol class="val__pasos">
+        <li><span class="etiqueta" aria-hidden="true">01</span><h3 class="titulo">Platicamos</h3></li>
+        <li><span class="etiqueta" aria-hidden="true">02</span><h3 class="titulo">Revisión</h3></li>
+        <li><span class="etiqueta" aria-hidden="true">03</span><h3 class="titulo">Plan por escrito</h3></li>
+      </ol>
+      <div class="val__accion">
+        <a class="boton" id="valoracion-cta" href="/propuesta-agendaortodoncia/agendar.html">Agendar valoración <span class="flecha" aria-hidden="true"></span></a>
+        <p class="cuerpo gris">No tiene que decidir ese día.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Lugares. Domina el titular; nombre y dato en la misma línea base. -->
+  <section class="seccion lugares" id="lugares" aria-labelledby="t-lug">
+    <div class="wrap">
+      <h2 class="h2" id="t-lug">Dos lugares, el mismo doctor.</h2>
+      <ul class="lugares__lista">
+        <li class="lugar grid">
+          <h3 class="titulo lugar__nombre">Consultorio Analco</h3>
+          <p class="cuerpo lugar__dir">Fray Diego de la Cadena 226B<br><a class="enlace" href="https://www.google.com/maps/search/?api=1&amp;query=Juana%20E.%20Garc%C3%ADa%20esq.%20C.%20Fray%20Diego%20de%20la%20Cadena%20226B%2C%20Barrio%20de%20Analco%2C%2034234%20Durango%2C%20Dgo." rel="noopener">Cómo llegar</a></p>
+          <p class="dato lugar__dato">Lun a sáb</p>
+        </li>
+        <li class="lugar grid">
+          <h3 class="titulo lugar__nombre">CDent Súchil</h3>
+          <p class="cuerpo lugar__dir">16 de Septiembre 2, Centro<br><a class="enlace" href="#/sede/suchil">Ver fechas</a></p>
+          <p class="dato lugar__dato">Sáb 12 dic</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 · Preguntas (3, abiertas: nada detrás de un clic). Sin foto. -->
+  <section class="seccion preguntas" aria-labelledby="t-faq">
+    <div class="wrap grid">
+      <h2 class="h2" id="t-faq">Preguntas</h2>
+      <dl class="faq">
+        <div><dt class="titulo">¿Cuánto dura?</dt><dd class="cuerpo">Depende del caso. Se lo decimos en la valoración.</dd></div>
+        <div><dt class="titulo">¿Duele?</dt><dd class="cuerpo">Puede haber molestia unos días al ajustar. Le explicamos cómo manejarla.</dd></div>
+        <div><dt class="titulo">¿Ya es tarde para mí?</dt><dd class="cuerpo">Muchos adultos reciben ortodoncia. Lo revisamos en la valoración.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 7 · Cierre (marino). Domina la frase. -->
+  <section class="seccion marino cierre" aria-labelledby="t-cierre">
+    <div class="wrap">
+      <h2 class="display" id="t-cierre">Valorar no es tratar.</h2>
+      <div class="grid cierre__pie">
+        <p class="cuerpo">Si lo mejor es esperar, se lo decimos y le recordamos cuándo volver.</p>
+        <div class="cierre__accion">
+          <a class="boton" id="cierre-cta" href="/propuesta-agendaortodoncia/agendar.html">Agendar valoración <span class="flecha" aria-hidden="true"></span></a>
+          <a class="enlace cuerpo" href="https://wa.me/526181641412?text=Hola%2C%20quiero%20agendar%20una%20valoraci%C3%B3n%20con%20el%20Dr.%20Jes%C3%BAs%20Ibarra." rel="noopener">WhatsApp <span class="nowrap">618 164 1412</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie marino">
+  <div class="wrap">
+    <p class="etiqueta"><span class="nowrap">Dr. Jesús Rodríguez Ibarra</span> · <span class="nowrap">Título: [por capturar]</span> · <span class="nowrap">Céd. prof. [por capturar]</span></p>
+    <p class="etiqueta"><a href="#/aviso">Aviso de privacidad</a> · <span class="nowrap">Precio y fechas de ejemplo.</span></p>
+  </div>
+</footer>
+
+<script>
+  // «Agendar» de la barra pasa a bloque sólido solo cuando no se ve ningún botón de banda (héroe, valoración y
+  // cierre); vuelve a enlace en cuanto uno entra. El margen superior del observador es el alto de la barra.
+  (() => {
+    const cta = document.querySelector('.barra__cta');
+    const botones = document.querySelectorAll('main .boton');
+    const barra = document.querySelector('.barra');
+    if (!cta || !botones.length || !barra || !('IntersectionObserver' in window)) return;
+    let io;
+    const observar = () => {
+      if (io) io.disconnect();
+      const visibles = new Set();
+      io = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => (e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target)));
+        cta.classList.toggle('barra__cta--solido', visibles.size === 0);
+      }, { rootMargin: `-${barra.offsetHeight}px 0px 0px 0px` });
+      botones.forEach((b) => io.observe(b));
+    };
+    observar();
+    addEventListener('resize', observar);
+  })();
+</script>
+</body>
+</html>
