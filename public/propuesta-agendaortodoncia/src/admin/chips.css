@@ -1,0 +1,128 @@
+/* Estados, prioridad y regla de perfil (DISENO.md §6.1). Solo tokens; sin animación. Compartido por #/app y #/bot. */
+
+.adm-chip {
+  --chip-bg: var(--c-neutral-soft);
+  --chip-fg: var(--c-neutral-text);
+  --chip-line: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--r-full);
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.adm-chip--sm {
+  min-height: 24px;
+  padding: 2px 8px 2px 6px;
+}
+
+/* Citas */
+.adm-chip--ok {
+  --chip-bg: var(--c-primary-soft);
+  --chip-fg: var(--c-primary-text);
+}
+
+.adm-chip--wait {
+  --chip-bg: var(--c-example-bg);
+  --chip-fg: var(--c-example-text);
+  --chip-line: var(--c-example-border);
+}
+
+.adm-chip--bad {
+  --chip-bg: var(--c-danger-soft);
+  --chip-fg: var(--c-danger);
+}
+
+.adm-chip--done {
+  --chip-bg: var(--c-surface-2);
+  --chip-fg: var(--c-text);
+  --chip-line: var(--c-border);
+}
+
+.adm-chip--off {
+  --chip-bg: var(--c-neutral-soft);
+  --chip-fg: var(--c-neutral-text);
+}
+
+/* Prioridad: pino, ocre, neutro */
+.adm-chip--high {
+  --chip-bg: var(--c-primary-soft);
+  --chip-fg: var(--c-primary-text);
+}
+
+.adm-chip--mid {
+  --chip-bg: var(--c-surface-2);
+  --chip-fg: var(--c-gold);
+  --chip-line: var(--c-border-strong);
+}
+
+.adm-chip--low {
+  --chip-bg: var(--c-neutral-soft);
+  --chip-fg: var(--c-neutral-text);
+}
+
+/* El anillo de puntaje usa los mismos tonos que la prioridad (pino, ocre, neutro). */
+.score-ring--prioridad {
+  --ring: var(--c-primary);
+}
+
+.score-ring--estandar {
+  --ring: var(--c-gold);
+}
+
+/* Perfil x/8: 8 marcas estáticas */
+.prof-rule {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--s-2);
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.prof-rule__marks {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.prof-rule__mark {
+  width: 14px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--c-control-border);
+}
+
+.prof-rule__mark.is-ok {
+  background: var(--c-primary);
+}
+
+.prof-rule__text {
+  min-width: 0;
+}
+
+.prof-rule__text strong {
+  color: var(--c-text);
+}
+
+.prof-rule.is-complete .prof-rule__text strong {
+  color: var(--c-primary-text);
+}
+
+/* La figura "x/8" de una pantalla (Fraunces solo en cifra suelta de ≥ 28 px) */
+.prof-figure {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-figure);
+  line-height: 1.1;
+  color: var(--c-text);
+}

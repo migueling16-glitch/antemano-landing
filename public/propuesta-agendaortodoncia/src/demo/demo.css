@@ -1,0 +1,196 @@
+/* Portada de la demo (#/demo) con la identidad "Luz de ventana". Copiada de styles.css §10 (que el integrador puede
+   retirar) y ajustada: luz diagonal estática en lugar del brillo, sin círculos de color ni animación de entrada,
+   íconos en pino suave, números de paso en Fraunces de ≥ 22 px y la ficha de "qué es de ejemplo". */
+body[data-area='demo'] {
+  background: var(--c-bg);
+}
+
+.demo {
+  min-height: 100dvh;
+  background: var(--hero-light), var(--c-bg);
+  background-repeat: no-repeat;
+  background-size: 100% 720px, auto;
+}
+
+.demo-top__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 68px;
+}
+
+.demo-main {
+  padding-bottom: var(--s-12);
+}
+
+.demo-hero {
+  padding: var(--s-8) 0 var(--s-6);
+  max-width: 780px;
+}
+
+.demo-hero > * + * {
+  margin-top: var(--s-4);
+}
+
+.demo-hero__badges {
+  padding-top: var(--s-2);
+}
+
+.demo-section {
+  margin-top: var(--s-10);
+}
+
+.demo-section__head {
+  margin-bottom: var(--s-4);
+}
+
+.demo-section__head > * + * {
+  margin-top: 4px;
+}
+
+.demo-steps {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .demo-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.demo-step {
+  position: relative;
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+
+@media (min-width: 900px) {
+  .demo-step {
+    flex-direction: column;
+  }
+}
+
+.demo-step__num {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  color: var(--c-text-subtle);
+  line-height: 1;
+}
+
+.demo-step__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+}
+
+.demo-step__title {
+  font-weight: 700;
+  line-height: 1.3;
+  padding-right: 24px;
+}
+
+.demo-step__text {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.demo-piece {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-6);
+  overflow: hidden;
+}
+
+.demo-piece__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+}
+
+.demo-piece__actions {
+  margin-top: auto;
+  padding-top: var(--s-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.demo-reset {
+  margin-top: var(--s-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+@media (min-width: 900px) {
+  .demo-reset {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .demo-reset__text {
+    max-width: 640px;
+  }
+}
+
+.demo-reset__text > * + * {
+  margin-top: 4px;
+}
+
+.demo-footer {
+  padding: var(--s-6) 0 var(--s-10);
+  border-top: 1px solid var(--c-border);
+}
+
+/* Firma y ficha de la portada (§5.3 y §5.4): cada dato con su estado, pegado al valor */
+.demo-sign {
+  margin: 0;
+}
+
+.demo-ficha {
+  max-width: 560px;
+}
+
+.demo-hero__note {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+/* Cifras de "En vivo": en el tono pino/neutro; el barro no pinta datos */
+.demo .stat--accent .stat__icon {
+  background: var(--c-surface-2);
+  color: var(--c-gold);
+}
+
+.demo .card {
+  box-shadow: none;
+}

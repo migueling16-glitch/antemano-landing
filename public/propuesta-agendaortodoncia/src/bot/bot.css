@@ -1,0 +1,393 @@
+/* 1. Marco del simulador (#/bot). El teléfono vive en src/ui/whatsapp.css, que BotSimulator carga antes que este
+   archivo. ------------------------------------------------------------------------------------------------------ */
+
+/* Identidad del consultorio en el encabezado del chat: el logotipo (arco JI), nunca la foto del doctor. */
+.wa-header .bot-avatar {
+  --arch: 32px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+/* Perfil de WhatsApp Business: el archivo de la foto de perfil es de 192 px; aquí se muestra a la mitad. */
+.bot-profile__photo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-3);
+}
+
+.bot-profile__photo .brand-arch {
+  --arch: 96px;
+}
+
+.bot-profile__photo p {
+  margin: 0;
+  min-width: 0;
+}
+
+.bot-profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-3);
+}
+
+/* Sobriedad del marco (DISENO.md §6.2): tokens de §2; el barro no es énfasis de dato. */
+.bot-page .badge--accent {
+  --badge-bg: var(--c-surface-2);
+  --badge-fg: var(--c-gold);
+  border: 1px solid var(--c-border-strong);
+}
+
+.bot-page .card {
+  box-shadow: none;
+}
+
+.bot-dim__bar span {
+  transition: none;
+}
+
+/* 2. Página del simulador (#/bot). Solo tokens del tema: funciona en claro y oscuro. -------------------------- */
+
+body[data-area='bot'] {
+  background: var(--c-bg);
+}
+
+.bot-page {
+  min-height: 100dvh;
+}
+
+.bot-main {
+  padding-block: var(--s-4) var(--s-12);
+}
+
+.bot-main .callout p {
+  margin: 0;
+}
+
+/* Columna del teléfono */
+.bot-phone-col {
+  min-width: 0;
+}
+
+.bot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+.bot-phone-col > .text-xs {
+  text-align: center;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+.bot-try {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  text-align: center;
+}
+
+.bot-try .cluster {
+  justify-content: center;
+}
+
+/* Panel en vivo: debajo en móvil; al lado, fijo y con scroll propio en escritorio */
+.bot-panel {
+  min-width: 0;
+  scroll-margin-top: 72px;
+}
+
+@media (min-width: 1024px) {
+  .bot-panel {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    padding-right: var(--s-1);
+    overscroll-behavior: contain;
+  }
+}
+
+.bot-panel__intro p {
+  margin: 0;
+}
+
+.bot-panel__label {
+  margin: var(--s-4) 0 var(--s-2);
+}
+
+.bot-panel__mods {
+  margin-top: var(--s-3);
+}
+
+.bot-panel__foot {
+  margin: var(--s-3) 0 0;
+}
+
+/* Modificadores M1–M4: una línea cada uno (la traza solo lleva las reglas) */
+.bot-mods {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bot-mod {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  min-width: 0;
+}
+
+.bot-mod > span:last-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Horario de atención por WhatsApp (no es el de consulta) */
+.bot-hours-note {
+  display: block;
+  margin-top: 4px;
+}
+
+.bot-panel .kv dd {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Score */
+.bot-score {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+
+.bot-score p {
+  margin: 0;
+}
+
+.bot-dims {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bot-dim__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.bot-dim__bar {
+  height: 6px;
+  margin-top: 4px;
+  border-radius: var(--r-full);
+  background: var(--c-neutral-soft);
+  overflow: hidden;
+}
+
+.bot-dim__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-primary);
+}
+
+.bot-dim__reason {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+/* Registro en el store */
+.bot-record {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+
+.bot-record p {
+  margin: 0 0 4px;
+}
+
+.bot-record .link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: var(--tap);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.bot-reminders {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bot-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.bot-reminder .grow {
+  min-width: 0;
+}
+
+/* Estado legible (Programado, Enviado (simulado), Omitido: ya confirmó...): a la derecha, o abajo si no cabe */
+.bot-status {
+  margin-left: auto;
+}
+
+/* Seguimiento por abandono: 1 h, día 2, día 7 */
+.bot-steps {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bot-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+
+.bot-step .grow {
+  min-width: 0;
+}
+
+.bot-step p {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.bot-reminder.is-sim {
+  color: var(--c-success);
+  font-weight: 700;
+}
+
+/* Piezas dentro de las burbujas */
+.bot-referral {
+  display: block;
+  margin: -2px -4px 6px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--c-wa-brand);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--wa-meta) 12%, transparent);
+  white-space: normal;
+}
+
+.bot-referral__kind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--wa-button-text);
+}
+
+/* En la burbuja verde del paciente, el azul de enlace no alcanza contraste en modo oscuro (3:1). */
+.wa-bubble--out .bot-referral__kind {
+  color: inherit;
+}
+
+.bot-referral__title {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.bot-bubble__header {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.bot-bubble__footer {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--wa-meta);
+}
+
+.wa-system .icon {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+.wa-system--sim span {
+  background: color-mix(in srgb, var(--c-primary) 16%, var(--wa-system));
+  color: var(--wa-text);
+  font-weight: 650;
+}
+
+/* Caja de texto del paciente */
+.bot-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bot-composer .wa-input {
+  cursor: text;
+}
+
+.wa-send:disabled {
+  opacity: 0.55;
+}
+
+/* Objetivos táctiles de 44 px en todo el simulador (botones chicos, chips, botones del chat y cierre de la lista) */
+.bot-page .btn--sm,
+.bot-page .chip,
+.bot-page .wa-button {
+  min-height: var(--tap);
+}
+
+.bot-page .wa-sheet__close {
+  width: var(--tap);
+  height: var(--tap);
+}
+
+/* Pantallas táctiles: además de lo anterior (que aplica siempre), enlaces del panel y del chat con objetivo de 44 px. */
+@media (pointer: coarse) {
+  .bot-page .link,
+  .bot-page .wa-bubble__text a,
+  .bot-page .wa-header__back,
+  .bot-page .wa-sheet__row {
+    min-height: var(--tap);
+  }
+  .bot-page .link,
+  .bot-page .wa-bubble__text a {
+    display: inline-flex;
+    align-items: center;
+  }
+}

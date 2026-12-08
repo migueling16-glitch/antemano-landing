@@ -1,0 +1,1405 @@
+/* Módulo LANDING. Dos partes:
+   1. Landing (#/) y páginas de sede (#/sede/<slug>) v2 «Regla y bata» (REDISENO.md): bloque .lp2 al final del
+      archivo, con sus propios tokens (marino y blanco, Newsreader + Host Grotesk + Fragment Mono). No depende de los
+      tokens de styles.css ni del tema oscuro: las páginas públicas tienen un solo tema. Lo propio de la sede, en
+      sede.css (prefijo sp2-).
+   2. Piezas compartidas de v1 que siguen usando el flujo (#/agendar, flow.css) y el aviso (#/aviso): barra superior,
+      pie legal, consentimientos, tarjetas de precio y de sede, aviso de privacidad. Solo tokens de styles.css.
+   Regla madre: se mueven los marcos, nunca los datos. Precios, fechas, cédulas, cupos y textos legales no llevan
+   transición ni animación. */
+
+/* ---------------------------------------------------------------------------
+   Base del módulo */
+
+.lp {
+  min-height: 100dvh;
+  /* espacio para la barra fija inferior (móvil, §5.12) */
+  padding-bottom: calc(var(--bar-h) + var(--s-6) + env(safe-area-inset-bottom));
+}
+
+/* Los botones con texto largo bajan de línea en todo el área del paciente: ver .btn--wrap en styles.css. */
+
+/* Área del paciente: también los botones chicos y los enlaces-botón miden 44 px de alto (objetivo táctil). */
+body[data-area='landing'] .btn--sm {
+  min-height: var(--tap);
+}
+
+.lp-pending {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+  font-weight: 800;
+  font-size: 0.92em;
+}
+
+.lp-doctor__promise > .icon,
+.lp-sede__address > .icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.lp-details {
+  font-size: var(--fs-sm);
+}
+
+.lp-details > summary {
+  min-height: var(--tap);
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--c-primary-text);
+  font-weight: 700;
+}
+
+.lp-details > p {
+  margin-top: var(--s-2);
+  color: var(--c-text-muted);
+}
+
+/* Lista corta dentro de un renglón de ficha ("Incluye", "No incluye"). */
+.lp-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+/* Renglón de ficha apilado: etiqueta arriba y valor debajo, a la izquierda (valores de más de una línea). */
+.ficha__row.lp-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-1);
+}
+
+.lp-row--stack > .ficha__value {
+  display: grid;
+  gap: 2px;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* ---------------------------------------------------------------------------
+   Barra superior (§5.2). La base (.topbar, .is-scrolled con --shadow-md, sin animar) vive en styles.css. */
+
+/* Centinela a 8 px del inicio: al dejarlo atrás, la barra suma la sombra (useScrolledPast, sin eventos de scroll). */
+.lp-top-sentinel {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.lp-topbar__actions {
+  flex: none;
+}
+
+/* "Agendar" de la barra: cede el lugar mientras se ve otro botón sólido (hero o sección). Conserva su espacio (la
+   barra no se reacomoda) y sale del orden de tabulación; aparece con un fundido corto (marco, no dato). */
+.lp-topbar__book {
+  transition:
+    opacity var(--m-base) var(--ease-standard),
+    visibility 0s linear 0s,
+    background-color var(--m-fast) var(--ease-standard),
+    border-color var(--m-fast) var(--ease-standard),
+    color var(--m-fast) var(--ease-standard),
+    transform var(--m-instant) var(--ease-standard);
+}
+
+.lp-topbar__book.is-yielding {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--m-base) var(--ease-standard),
+    visibility 0s linear var(--m-base);
+}
+
+/* En móvil: marca + tema. Desde 640 px suma WhatsApp (nivel 2) y el CTA (nivel 1), ambos chicos. */
+@media (max-width: 639px) {
+  .lp-topbar__cta {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .lp-topbar__long {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Firma del doctor (§5.3). La base .doc-sign y .credential viven en styles.css. Nunca se anima. */
+
+/* "Verificar" (nivel 3): 44 px de área táctil sin abrir el renglón (márgenes negativos). */
+.lp-verify {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-block: -12px;
+  padding-inline: 2px;
+  color: var(--c-primary-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.doc-sign__verify {
+  margin-left: var(--s-1);
+}
+
+/* Firma pegada bajo un retrato (sin monograma: el retrato ya lo lleva). */
+.doc-sign--caption {
+  justify-content: center;
+  text-align: center;
+}
+
+.doc-sign--caption .doc-sign__text {
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------------------
+   Piezas del doctor de v1 (ficha de credenciales, tarjeta, video). La landing y la sede v2 ya no las usan;
+   siguen exportadas en parts.js por compatibilidad. */
+
+.lp-creds-ficha {
+  max-width: 560px;
+}
+
+/* Tarjeta del doctor (página de clínica). */
+.lp-doctor__bio {
+  margin-top: var(--s-3);
+}
+
+.lp-doctor__promise {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--s-3);
+  font-weight: 700;
+}
+
+.lp-doctor__promise > .icon {
+  color: var(--c-wa);
+}
+
+/* Credenciales del pie: la cédula nunca a 13 px. */
+.lp-creds {
+  font-size: var(--fs-sm);
+}
+
+/* Video de presentación (§5.9): póster 4:5, al tocar, sin bucle ni reproducción automática. */
+.lp-video {
+  overflow: hidden;
+  max-width: 360px;
+  border-radius: var(--r-lg);
+}
+
+.lp-video__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--c-surface-sunken);
+}
+
+.lp-video--empty {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  max-width: none;
+  padding: var(--s-4);
+  border: 1.5px dashed var(--c-border-strong);
+  background: var(--c-surface-2);
+}
+
+.lp-video__play {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.lp-video__text {
+  font-size: var(--fs-sm);
+}
+
+.lp-video__tag {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: var(--r-full);
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+/* ---------------------------------------------------------------------------
+   "Valorar no es tratar" (ValorarBox de parts.js, v1). */
+
+.lp-valorar--band {
+  max-width: 900px;
+}
+
+.lp-valorar__quote {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.lp-valorar__adult {
+  margin-top: var(--s-4);
+  color: var(--c-primary-text);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.lp-valorar--box {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5) var(--s-6);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-bg-soft);
+}
+
+.lp-valorar__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+}
+
+.lp-valorar__text {
+  max-width: var(--measure);
+}
+
+.lp-valorar--box .lp-valorar__adult {
+  margin-top: 0;
+  font-size: var(--fs-md);
+}
+
+/* ---------------------------------------------------------------------------
+   4 · Precios (§5.7), la sección quieta: sin transición ni revelado. Desde 900 px, valoración 5 y tratamientos 7. */
+
+.lp-valuation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+}
+
+.lp-valuation__label {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.lp-valuation__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.lp-valuation__free {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.lp-service {
+  display: grid;
+  gap: var(--s-1);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.lp-service__name {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.lp-service__desc,
+.lp-service__duration {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Total y mensualidad: .num, mismo tamaño y peso, en el mismo renglón; el chip pegado. */
+.lp-service__money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--fs-md);
+}
+
+/* ---------------------------------------------------------------------------
+   5 · Dónde y cuándo (§5.6). Tarjetas reveladas escalonadas (el marco); las fechas, quietas. 2 columnas desde 640. */
+
+.lp-sede {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--m-fast) var(--ease-standard),
+    border-color var(--m-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .lp-sede:hover {
+    transform: translateY(-2px);
+    border-color: var(--c-primary);
+  }
+}
+
+.lp-sede__photo {
+  border-radius: 0;
+}
+
+.lp-sede__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-5);
+}
+
+.lp-sede__name {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+}
+
+.lp-sede__type {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.lp-sede__address {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+
+.lp-sede__address > .icon {
+  color: var(--c-primary-text);
+}
+
+.lp-sede__ficha {
+  margin-top: var(--s-2);
+}
+
+/* "Quedan N lugares ese día": en texto normal, bajo la fecha. */
+.lp-sede__spots {
+  display: block;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.lp-sede__travel {
+  font-weight: 700;
+}
+
+.lp-sede__none {
+  margin-top: var(--s-2);
+  color: var(--c-text-muted);
+}
+
+.lp-sede__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin-top: auto;
+  padding-top: var(--s-4);
+}
+
+/* ---------------------------------------------------------------------------
+   Preguntas frecuentes de v1 (FaqList de parts.js). <details> nativo: el chevron gira en 150 ms. */
+
+.lp-faq {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.lp-faq__item {
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+}
+
+.lp-faq__item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  padding: var(--s-3) var(--s-4);
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+
+.lp-faq__item > summary {
+  min-height: var(--tap-lg);
+  font-weight: 700;
+}
+
+.lp-faq__item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-faq__item > summary > .icon {
+  flex: none;
+  transition: transform 150ms var(--ease-standard);
+}
+
+.lp-faq__item[open] > summary > .icon {
+  transform: rotate(180deg);
+}
+
+.lp-faq__item > p {
+  max-width: var(--measure);
+  margin: 0;
+  padding: 0 var(--s-4) var(--s-4);
+  font-size: var(--fs-md);
+}
+
+/* ---------------------------------------------------------------------------
+   9 · "Para llevar a casa" (§5.11, EL FINAL). Sin animación: contiene precio y cédula. */
+
+.lp-takehome {
+  display: grid;
+  gap: var(--s-6);
+  max-width: 640px;
+}
+
+.lp-takehome__ficha {
+  padding: var(--s-1) var(--s-5);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+}
+
+.lp-takehome__ficha > .ficha__row:last-child {
+  border-bottom: 0;
+}
+
+.lp-takehome__name {
+  font-weight: 700;
+}
+
+.lp-takehome__muted {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.lp-takehome__places {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-takehome__places > li {
+  display: grid;
+  gap: 2px;
+}
+
+.lp-takehome__actions {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.lp-takehome__call {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  color: var(--c-primary-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-takehome__call > .icon {
+  flex: none;
+}
+
+/* ---------------------------------------------------------------------------
+   10 · Pie legal (§5.17), estático */
+
+.lp-footer {
+  padding-block: var(--s-10) var(--s-8);
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface-sunken);
+  font-size: var(--fs-sm);
+}
+
+.lp-footer__grid {
+  display: grid;
+  gap: var(--s-8);
+}
+
+.lp-footer__title {
+  margin-bottom: var(--s-3);
+  font-weight: 800;
+}
+
+.lp-footer__list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-footer__list li {
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-footer__list span {
+  color: var(--c-text-muted);
+}
+
+.lp-footer__legal {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-8);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--c-border);
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* Interruptores de tema y "Reducir animaciones". */
+.lp-footer__prefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-8);
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-border);
+}
+
+.lp-pref {
+  min-height: var(--tap);
+}
+
+.lp-footer__meta {
+  margin-top: var(--s-6);
+  color: var(--c-text-subtle);
+  font-size: var(--fs-xs);
+}
+
+.lp-footer__meta a {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   CTA fijo móvil (§5.12, solo bajo 640 px), botón flotante de WhatsApp (escritorio) y píldora de la demo.
+   La base (.sticky-cta, .m-bar.is-shown, .fab-whatsapp) vive en styles.css. */
+
+.lp-sticky__wa {
+  width: var(--tap);
+  min-width: var(--tap);
+  height: var(--tap);
+  min-height: var(--tap);
+}
+
+.lp-sticky__cta {
+  min-width: 0;
+  padding-block: 4px;
+}
+
+.lp-sticky__cta .btn__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.lp-sticky__next {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+.lp-fab {
+  display: none;
+}
+
+.lp .lp-demo-pill {
+  bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+/* Consentimientos del flujo y de la lista de espera de la página de clínica (PrivacyConsent de parts.js). */
+.lp-consent {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* ---------------------------------------------------------------------------
+   Pantallas medianas y grandes */
+
+@media (min-width: 640px) {
+  /* Desde 640 px la cabecera ya trae WhatsApp y Agendar: la barra fija inferior los duplicaría. */
+  .lp .lp-sticky {
+    display: none;
+  }
+
+  .lp {
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .lp-footer__grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lp-fab {
+    display: inline-flex;
+  }
+
+  .lp .lp-demo-pill {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Movimiento reducido (sistema o interruptor "Reducir animaciones" del pie): sin transiciones de marco ni escala
+   al tocar. El estado final se muestra igual (casilla marcada, chevron girado). */
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-sede,
+  .lp-faq__item > summary > .icon {
+    transition: none;
+  }
+
+  .lp-sede:hover {
+    transform: none;
+  }
+}
+
+html[data-motion='reduced'] .lp-sede,
+html[data-motion='reduced'] .lp-faq__item > summary > .icon {
+  transition: none;
+}
+
+html[data-motion='reduced'] .lp-sede:hover {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Revisión legal y de UX (aviso de borrador, privacidad, guía, aviso integral) */
+
+/* Borrador del prototipo: píldora compacta con «Ver qué falta» desplegable (el bloqueo real vive en la app). */
+.lp-draft {
+  font-size: var(--fs-xs);
+}
+
+.lp-draft__summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--s-2);
+  min-height: var(--tap);
+  cursor: pointer;
+  list-style: none;
+}
+
+.lp-draft__summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-draft__summary::marker {
+  content: '';
+}
+
+.lp-draft__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--c-warning) 35%, transparent);
+  border-radius: var(--r-full);
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+  font-weight: 800;
+}
+
+.lp-draft__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-warning-solid);
+}
+
+.lp-draft__more {
+  color: var(--c-text-muted);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-draft__panel {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 560px;
+  margin-bottom: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  font-size: var(--fs-sm);
+}
+
+.lp-draft__panel ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--c-text-muted);
+}
+
+.lp-draft__panel a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--tap);
+  color: var(--c-primary-text);
+  font-weight: 700;
+}
+
+/* Aviso de privacidad: resumen en cuatro renglones y enlace al aviso completo (no se repite el texto). */
+.lp-privacy {
+  display: grid;
+}
+
+.lp-privacy-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: var(--tap);
+  color: var(--c-primary-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-privacy-link > .icon {
+  flex: none;
+}
+
+.lp-privacy-list {
+  display: grid;
+  gap: 6px;
+  margin: var(--s-1) 0 var(--s-2);
+  padding-left: 1.1em;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.lp-privacy-list strong {
+  color: var(--c-text);
+}
+
+.lp-footer .lp-privacy-list,
+.lp-footer .lp-privacy-link {
+  font-size: inherit;
+}
+
+.lp-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  font-size: var(--fs-sm);
+}
+
+.lp-footer__links a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.lp-aviso {
+  display: grid;
+  gap: var(--s-6);
+  padding-block: var(--s-8);
+}
+
+.lp-aviso h2 {
+  margin-bottom: var(--s-2);
+}
+
+.lp-aviso ul {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: 1.2em;
+}
+
+.lp-aviso__choices {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.lp-aviso section {
+  scroll-margin-top: 88px;
+}
+
+/* Pantallas táctiles: enlaces del pie con objetivo de 44 px. */
+@media (pointer: coarse) {
+  .lp-footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ===========================================================================
+   v2 «Regla y bata»: landing (#/) y base de las páginas de sede (REDISENO.md §3-§8, maqueta mockups/landing-v2.html)
+   Todo vive bajo .lp2. Tokens propios (no cambian con el tema oscuro de la app). Las familias las carga index.html
+   (Google Fonts, una sola petición: Newsreader 300/300i/400, Host Grotesk 400/500 y Fragment Mono 400).
+   =========================================================================== */
+
+/* ============ Tokens (§3, §4, §5) ============ */
+.lp2 {
+  --marino: #14213D;         /* marca: texto, bandas, botón sobre claro · 15.97:1 con blanco */
+  --marino-hover: #22335A;   /* botón sobre claro al pasar el cursor · blanco 12.43:1 */
+  --blanco: #FFFFFF;         /* fondo principal; texto y botón sobre marino */
+  --blanco-frio: #F4F6FA;    /* banda alterna · marino 14.76:1 */
+  --niebla: #E8EDF4;         /* hover, filete de la barra · marino 13.58:1 */
+  --pizarra: #3F4A63;        /* texto secundario sobre claro · 8.86 blanco / 8.19 blanco frío */
+  --bruma: #B4BED1;          /* texto secundario sobre marino · 8.54:1 */
+  --filete: #14213D;         /* filete de 1 px sobre claro */
+  --filete-noche: #3A4766;   /* filete de 1 px sobre marino (decorativo) */
+  --error: #B42318;          /* solo errores de formulario, siempre con palabra · 6.57:1 */
+
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "Fragment Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* 6 tamaños de contenido por ancho; la barra suma su capa (logotipo, descriptor y «Agendar») */
+  --t-etiqueta: 13px;
+  --t-cuerpo: 18px;
+  --t-titulo: 27px;
+  --t-h2: clamp(42px, 5.6vw, 80px);
+  --t-display: clamp(58px, 10.6vw, 152px);
+  --t-cifra: clamp(200px, 22vw, 300px);    /* solo el «7» */
+  --t-marca: 21px;
+  --t-marca-desc: 12px;
+  --t-barra-cta: 16px;
+
+  --m: 20px;     /* margen lateral */
+  --g: 16px;     /* medianil */
+  --sec: 96px;   /* aire vertical de sección */
+  --barra: 56px;
+
+  /* Movimiento: una sola curva (la del titular) y duraciones cortas */
+  --lp2-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --lp2-rv: 600ms;
+  --lp2-rv-foto: 900ms;
+
+  /* La regla: marca corta de 6 px cada 8 px y larga de 20 px cada 40 px, trazo de 1 px */
+  --regla: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg stroke='%23000' stroke-width='1'%3E%3Cpath d='M.5 0v20M8.5 0v6M16.5 0v6M24.5 0v6M32.5 0v6'/%3E%3C/g%3E%3C/svg%3E");
+  --regla-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='40'%3E%3Cg stroke='%23000' stroke-width='1'%3E%3Cpath d='M0 .5h20M0 8.5h6M0 16.5h6M0 24.5h6M0 32.5h6'/%3E%3C/g%3E%3C/svg%3E");
+
+  color-scheme: light;
+  min-height: 100dvh;
+  background: var(--blanco);
+  color: var(--marino);
+  font: 400 var(--t-cuerpo)/1.45 var(--sans);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 768px) {
+  .lp2 { --m: 40px; --g: 24px; --sec: 128px; --barra: 64px; }
+}
+
+@media (min-width: 1024px) {
+  .lp2 { --t-cuerpo: 20px; --t-titulo: 32px; --t-marca: 24px; --m: 64px; --g: 32px; --sec: 160px; --barra: 72px; }
+}
+
+/* Las páginas públicas tienen un solo tema: el fondo del documento no se oscurece con el tema de la app. */
+body:has(.lp2) {
+  background-color: white;
+}
+
+/* Las anclas y el foco no quedan bajo la barra fija (56 / 64 / 72 px). */
+html:has(.lp2) {
+  scroll-padding-top: 56px;
+}
+
+@media (min-width: 768px) {
+  html:has(.lp2) { scroll-padding-top: 64px; }
+}
+
+@media (min-width: 1024px) {
+  html:has(.lp2) { scroll-padding-top: 72px; }
+}
+
+/* El hero estático de v1 en index.html (#static-shell) ya no corresponde a esta página: no se muestra mientras
+   carga el JS. Cuando index.html traiga el marcado v2 (clases .lp2-*), este filtro deja de aplicar solo. */
+#static-shell .lp-topbar,
+#static-shell .lp-hero {
+  display: none;
+}
+
+/* ============ Base dentro de .lp2 (sin pisar el resto de la app) ============ */
+.lp2 :where(h1, h2, h3, p, dl, dd, dt, ol, ul, figure) { margin: 0; }
+.lp2 :where(h1, h2, h3) { font: inherit; letter-spacing: inherit; }
+.lp2 :where(p, dd) { text-wrap: pretty; }   /* sin viudas */
+.lp2 :where(h1, h2) { text-wrap: balance; }
+.lp2 :where(ol, ul) { padding: 0; list-style: none; }
+.lp2 :where(a) { color: inherit; }
+.lp2 :where(img) { display: block; max-width: 100%; }
+.lp2 :where(em) { font-style: italic; }
+.lp2 ::selection { background: var(--marino); color: var(--blanco); }
+.lp2 :where(a, button, input, select, summary):focus-visible { outline: 3px solid var(--marino); outline-offset: 3px; }
+.lp2 .lp2-marino :where(a, button):focus-visible { outline-color: var(--blanco); }
+.lp2-nowrap { white-space: nowrap; }
+.lp2-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lp2-wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--m); }
+.lp2-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--g); }
+@media (min-width: 768px)  { .lp2-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .lp2-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+
+.lp2-marino { background: var(--marino); color: var(--blanco); }
+.lp2-seccion { padding-block: var(--sec); }
+
+/* Fotos: sin marco, sombra ni radio. La figura fija la proporción (cero saltos) y la imagen la llena. */
+.lp2-foto { overflow: hidden; }
+.lp2-foto img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ============ Tipografía: 3 familias, 6 cortes, sin negritas ============ */
+.lp2-display  { font: 300 var(--t-display)/0.92 var(--serif); letter-spacing: -0.035em; }
+.lp2-h2       { font: 300 var(--t-h2)/1 var(--serif); letter-spacing: -0.025em; text-wrap: balance; }
+.lp2-titulo   { font: 400 var(--t-titulo)/1.15 var(--serif); letter-spacing: -0.012em; }
+.lp2-cuerpo   { font: 400 var(--t-cuerpo)/1.45 var(--sans); letter-spacing: -0.011em; }
+.lp2-etiqueta { font: 400 var(--t-etiqueta)/1.45 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+/* Datos verificables (precio, fechas, horarios): siempre mono, cifras tabulares */
+.lp2-dato     { font: 400 var(--t-cuerpo)/1.3 var(--mono); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.lp2-cifra    { font: 300 var(--t-cifra)/0.78 var(--serif); letter-spacing: -0.045em; font-variant-numeric: lining-nums; }
+.lp2-gris { color: var(--pizarra); }
+.lp2-marino .lp2-gris { color: var(--bruma); }
+
+/* ============ Acción: un botón (inversión de su banda) y enlaces ============ */
+.lp2-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 60px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--marino);
+  color: var(--blanco);
+  font: 500 var(--t-cuerpo)/1 var(--sans);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms ease-out;
+}
+.lp2-boton:hover { background: var(--marino-hover); }
+.lp2-marino .lp2-boton { background: var(--blanco); color: var(--marino); }
+.lp2-marino .lp2-boton:hover { background: var(--niebla); }
+.lp2-flecha { position: relative; display: inline-block; flex: none; width: 36px; height: 1px; background: currentColor; transition: transform 200ms ease-out; }
+.lp2-flecha::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+  transform-origin: 100% 0;
+}
+.lp2-boton:hover .lp2-flecha { transform: translateX(6px); }
+.lp2-enlace { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.lp2-enlace:hover { text-decoration-thickness: 2px; }
+
+/* La regla (la marca): máscara SVG en currentColor, trazo al 100 %. Logotipo, base del héroe y pasos. */
+.lp2-regla {
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--regla) repeat-x var(--m) 0 / 40px 20px;
+          mask: var(--regla) repeat-x var(--m) 0 / 40px 20px;
+}
+.lp2-regla--base { transform: scaleY(-1); transform-origin: 0 50%; } /* las marcas suben desde el borde */
+
+/* ============ Barra superior (blanca): logotipo y «Agendar» ============ */
+.lp2-barra { position: sticky; top: 0; z-index: 20; background: var(--blanco); color: var(--marino); border-bottom: 1px solid var(--niebla); }
+.lp2-barra__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--barra); }
+/* Lockup: nombre · marca larga de la regla (1 × 20 px, en la línea base) · descriptor. 12 px a cada lado. */
+.lp2-marca { display: inline-flex; align-items: baseline; gap: 12px; min-width: 0; text-decoration: none; white-space: nowrap; }
+.lp2-marca__nombre { font: 400 var(--t-marca)/1 var(--serif); letter-spacing: -0.02em; }
+.lp2-marca__regla { display: inline-block; width: 1px; height: 20px; background: currentColor; }
+.lp2-marca__desc { display: none; font: 400 var(--t-marca-desc)/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--pizarra); }
+@media (min-width: 768px) { .lp2-marca__desc { display: inline; } }
+/* «Agendar»: enlace mientras se ve algún botón de banda; bloque marino cuando no se ve ninguno. Misma caja. */
+.lp2-barra__cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 0;
+  font: 500 var(--t-barra-cta)/1 var(--sans);
+  letter-spacing: -0.005em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+.lp2-barra__cta--solido { background: var(--marino); color: var(--blanco); text-decoration: none; }
+.lp2-barra__cta--solido:hover { background: var(--marino-hover); }
+
+/* ============ 1 · Héroe (marino + doctor-hero-marino.jpg) ============
+   <1024: la foto en franja arriba y el texto debajo; ≥1024: la foto a sangre y el titular sobre el fondo vacío. */
+.lp2-heroe { position: relative; }
+.lp2-heroe__foto { display: block; height: clamp(240px, 32svh, 300px); overflow: hidden; }
+/* Celular: de la cabeza al pecho. contrast(.95) lleva la base de la franja a #14213D (en producción se exporta así). */
+.lp2-heroe__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 88% 0;
+  transform: scale(1.45);
+  transform-origin: 88% 0;
+  filter: contrast(0.95);
+}
+.lp2-heroe__capa { display: grid; padding-block: 20px; }
+.lp2-heroe__titulo span, .lp2-heroe__titulo em { display: block; }
+.lp2-heroe__titulo em { letter-spacing: -0.03em; }
+.lp2-heroe__pie { display: grid; gap: 16px; margin-top: 20px; }
+.lp2-heroe__apoyo { color: var(--bruma); }
+.lp2-heroe__pie .lp2-boton { width: 100%; }
+.lp2-heroe__base { margin-top: 16px; }
+.lp2-ficha { display: grid; }
+.lp2-ficha > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 11px; border-bottom: 1px solid var(--filete-noche); }
+.lp2-ficha > div:first-child { padding-top: 4px; }
+.lp2-ficha dt { color: var(--bruma); }
+.lp2-ficha dd { color: var(--blanco); text-align: right; }
+/* Franja marino propia: la regla se lee completa aunque pase por la bata blanca */
+.lp2-heroe__regla { position: relative; overflow: hidden; background: var(--marino); color: var(--blanco); }
+
+@media (min-width: 768px) {
+  .lp2-heroe__foto { height: clamp(320px, 42svh, 460px); }
+  .lp2-heroe__foto img { transform: scale(1.15); }
+  .lp2-heroe__capa { padding-block: 40px 32px; }
+  .lp2-heroe__pie { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--g); margin-top: 32px; }
+  .lp2-heroe__apoyo { grid-column: 1 / span 4; align-self: end; max-width: 30ch; }
+  .lp2-heroe__pie .lp2-boton { grid-column: 5 / span 4; align-self: end; }
+  .lp2-heroe__base { margin-top: 48px; }
+  .lp2-ficha { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); column-gap: var(--g); }
+  .lp2-ficha > div, .lp2-ficha > div:first-child { display: block; border-bottom: 0; border-top: 1px solid var(--filete-noche); padding-block: 14px 0; }
+  .lp2-ficha dd { margin-top: 6px; text-align: left; }
+}
+
+@media (min-width: 1024px) {
+  .lp2-heroe { display: flex; flex-direction: column; min-height: calc(100svh - var(--barra) - 1px); } /* 1 px: filete de la barra */
+  .lp2-heroe__foto { position: absolute; inset: 0; height: auto; }
+  /* La cabeza nunca se corta arriba; si sobra ancho, se pierde fondo y no doctor. */
+  .lp2-heroe__foto img { object-position: 80% 0; transform: none; filter: none; }
+  .lp2-heroe__capa { position: relative; flex: 1; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto; gap: 32px var(--g); padding-block: 40px 32px; }
+  .lp2-heroe__texto { grid-column: 1 / span 7; }
+  .lp2-heroe__base { grid-column: 1 / span 6; align-self: end; margin-top: 0; }
+  .lp2-heroe__pie { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; margin-top: 32px; }
+  .lp2-heroe__apoyo { max-width: 34em; }
+  .lp2-heroe__apoyo, .lp2-heroe__pie .lp2-boton { align-self: auto; }
+  .lp2-heroe__pie .lp2-boton { width: auto; }
+  .lp2-ficha > div, .lp2-ficha > div:first-child { display: flex; flex-direction: column; justify-content: space-between; }
+}
+
+/* ============ 2 · Siete años (blanco frío + arcos). Domina el «7». ============ */
+.lp2-siete { padding-block: 72px; background: var(--blanco-frio); }
+.lp2-siete__h .lp2-cifra, .lp2-siete__h .lp2-h2 { display: block; }
+.lp2-siete__txt { display: grid; gap: 16px; }
+.lp2-siete__txt a { text-decoration: underline; text-underline-offset: 0.3em; }
+.lp2-siete__foto { aspect-ratio: 1; }
+/* Recorte 1:1 con el arco exterior al ~85 % del ancho; el filtro lleva el fondo de la foto al blanco frío. */
+.lp2-siete__foto img { object-position: 50% 45%; transform: scale(1.19); filter: brightness(1.025) saturate(0.7); }
+@media (max-width: 767px) {
+  .lp2-siete__h { grid-column: 1 / -1; grid-row: 1 / span 2; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+  .lp2-siete__h .lp2-cifra { grid-column: 1 / span 2; grid-row: 1; align-self: end; }
+  .lp2-siete__h .lp2-h2 { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }
+  /* 0.155 em: distancia medida entre la línea base del 7 y el borde inferior de su caja */
+  .lp2-siete__foto { grid-column: 3 / span 2; grid-row: 1; align-self: end; margin-bottom: calc(var(--t-cifra) * 0.155); }
+  .lp2-siete__txt { grid-column: 1 / -1; grid-row: 3; margin-top: 24px; }
+}
+@media (min-width: 768px) {
+  .lp2-siete__h { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: end; }
+  .lp2-siete__h .lp2-cifra { grid-column: 1 / span 2; }
+  .lp2-siete__h .lp2-h2 { grid-column: 3 / -1; padding-bottom: 0.04em; }
+  .lp2-siete__txt { grid-column: 3 / -1; margin-top: 24px; }
+  .lp2-siete__foto { grid-column: 5 / -1; margin: 40px calc(-1 * var(--m)) 0 0; }
+}
+@media (min-width: 1024px) {
+  .lp2-siete { padding-block: 120px; }
+  .lp2-siete__h { grid-column: 1 / span 8; }
+  .lp2-siete__h .lp2-cifra { grid-column: 1 / span 3; }
+  .lp2-siete__h .lp2-h2 { grid-column: 4 / span 5; }
+  .lp2-siete__txt { grid-column: 4 / span 5; grid-row: 2; align-self: start; margin-top: 40px; }
+  /* Borde superior a la altura de mayúscula del H2 */
+  .lp2-siete__foto { grid-column: 9 / span 4; grid-row: 1 / span 2; align-self: start; margin: calc(var(--t-h2) * 0.025) 0 0; }
+}
+
+/* ============ 3 · Doctor (blanco + retrato a color). Credenciales con cara. ============ */
+.lp2-doctor__foto { grid-column: 1 / span 3; margin-left: calc(-1 * var(--m)); aspect-ratio: 4 / 5; background: var(--niebla); }
+/* Recorte de la cabeza al pecho de la foto de estudio (estático). Una foto propia (doctor.photoUrl) va sin recorte. */
+.lp2-doctor__foto img { object-position: 50% 0; transform: scale(1.55); transform-origin: 50% 6%; }
+.lp2-doctor__foto--propia img { transform: none; }
+.lp2-doctor__texto { grid-column: 1 / -1; margin-top: 32px; }
+.lp2-doctor__frase { margin-top: 20px; max-width: 30ch; color: var(--pizarra); }
+.lp2-doctor__sello { margin-top: 28px; color: var(--pizarra); display: grid; gap: 4px; }
+@media (min-width: 768px) {
+  .lp2-doctor__foto { grid-column: 1 / span 4; }
+  .lp2-doctor__texto { grid-column: 5 / -1; margin-top: 0; align-self: end; }
+}
+@media (min-width: 1024px) {
+  .lp2-doctor__foto { grid-column: 1 / span 5; margin-left: 0; }
+  .lp2-doctor__texto { grid-column: 7 / -1; }
+  .lp2-doctor__frase { margin-top: 32px; }
+  .lp2-doctor__sello { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 0 28px; }
+}
+
+/* ============ 4 · Valoración (marino + espejo). Domina el precio; los pasos van sobre la regla. ============ */
+.lp2-valoracion { padding-block: 72px; }
+.lp2-val__precio { font: 300 var(--t-display)/0.9 var(--serif); letter-spacing: -0.035em; font-variant-numeric: lining-nums; white-space: nowrap; }
+.lp2-val__pasos .lp2-etiqueta { display: block; color: var(--bruma); }
+.lp2-val__pasos .lp2-titulo { margin-top: 4px; }
+.lp2-val__pasos li { position: relative; }
+.lp2-val__pasos li::before { content: ""; position: absolute; background: currentColor; } /* la marca larga del paso */
+.lp2-val__accion { display: grid; gap: 16px; }
+.lp2-val__accion .lp2-boton { width: 100%; }
+.lp2-val__foto { background: var(--niebla); }
+/* Celular: H2; precio (col. 1–2) junto a la placa (col. 3–4, a sangre); regla vertical en la col. 1; botón. */
+@media (max-width: 767px) {
+  .lp2-val__h { grid-column: 1 / -1; grid-row: 1; }
+  .lp2-val__precio { grid-column: 1 / span 2; grid-row: 2; margin-top: 28px; }
+  .lp2-val__foto { grid-column: 3 / span 2; grid-row: 2; align-self: start; aspect-ratio: 4 / 5; margin: calc(28px - var(--t-display) * 0.035) calc(-1 * var(--m)) 0 0; }
+  /* Paso de 128 px (56 de texto + 72 de aire): múltiplo de 8, cada marca larga cae sobre una marca de la regla */
+  .lp2-val__pasos { grid-column: 1 / -1; grid-row: 3; margin-top: 56px; position: relative; }
+  .lp2-val__pasos::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 20px;
+    height: calc((var(--n, 3) - 1) * 128px + 1px);
+    background: currentColor;
+    transform-origin: 50% 0;
+    -webkit-mask: var(--regla-v) repeat-y 0 0 / 20px 40px;
+            mask: var(--regla-v) repeat-y 0 0 / 20px 40px;
+  }
+  .lp2-val__pasos li { min-height: 56px; padding-left: calc((100% - 3 * var(--g)) / 4 + var(--g)); } /* texto en la col. 2 */
+  .lp2-val__pasos li:not(:last-child) { height: 128px; }
+  .lp2-val__pasos li::before { left: 0; top: 9px; width: 40px; height: 1px; } /* a media altura de «01» */
+  .lp2-val__accion { grid-column: 1 / -1; grid-row: 4; margin-top: 48px; }
+}
+/* Tableta y escritorio: la regla a todo lo ancho con los pasos colgando de sus marcas largas (el último a la derecha). */
+@media (min-width: 768px) {
+  .lp2-valoracion { padding-block: 96px; }
+  .lp2-val { grid-template-rows: auto auto 1fr auto; }
+  .lp2-val__h { grid-column: 1 / span 4; grid-row: 1; }
+  .lp2-val__precio { grid-column: 1 / span 4; grid-row: 2; margin-top: 40px; }
+  .lp2-val__accion { grid-column: 1 / span 4; grid-row: 3; align-self: end; margin: 40px 0 48px; }
+  .lp2-val__accion .lp2-boton { width: auto; justify-self: start; }
+  .lp2-val__foto { grid-column: 5 / -1; grid-row: 1 / span 3; align-self: start; aspect-ratio: 4 / 5; margin-top: calc(var(--t-h2) * 0.025); }
+  .lp2-val__pasos { grid-column: 1 / -1; grid-row: 4; position: relative; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); padding-top: 52px; }
+  .lp2-val__pasos::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 20px;
+    background: currentColor;
+    transform-origin: 0 50%;
+    -webkit-mask: var(--regla) repeat-x 0 0 / 40px 20px;
+            mask: var(--regla) repeat-x 0 0 / 40px 20px;
+  }
+  .lp2-val__pasos li { grid-row: 1; }
+  .lp2-val__pasos li::before { top: -52px; left: 0; width: 1px; height: 40px; }
+  .lp2-val__pasos .lp2-val__ultimo { justify-self: end; text-align: right; }
+  .lp2-val__pasos .lp2-val__ultimo::before { left: auto; right: 0; }
+}
+@media (min-width: 1024px) {
+  .lp2-val__h, .lp2-val__precio, .lp2-val__accion { grid-column: 1 / span 7; }
+  .lp2-val__precio { margin-top: 48px; }
+  .lp2-val__accion { grid-template-columns: auto 1fr; align-items: center; gap: 32px; margin: 40px 0 56px; }
+  .lp2-val__foto { grid-column: 8 / -1; }
+}
+
+/* ============ 5 · Lugares (blanco, sin foto). Nombre y dato en la misma línea base. ============ */
+.lp2-lugares__lista { margin-top: 56px; border-bottom: 1px solid var(--filete); }
+.lp2-lugar { position: relative; padding-block: 28px; align-items: baseline; }
+/* El filete superior es un elemento propio: así se puede trazar al entrar en vista (data-rv="filete"). */
+.lp2-lugar::before,
+.lp2-faq > div::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--filete); transform-origin: 0 50%; }
+.lp2-lugar__dir { color: var(--pizarra); }
+.lp2-lugar__dir a { color: var(--marino); }
+.lp2-lugar__dato { text-align: right; white-space: nowrap; }
+@media (max-width: 767px) {
+  .lp2-lugar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 12px; }
+  .lp2-lugar__nombre { grid-column: 1; grid-row: 1; }
+  .lp2-lugar__dato { grid-column: 2; grid-row: 1; }
+  .lp2-lugar__dir { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 768px) {
+  .lp2-lugar > * { grid-row: 1; }
+  .lp2-lugar__nombre { grid-column: 1 / span 3; }
+  .lp2-lugar__dir { grid-column: 4 / span 3; }
+  .lp2-lugar__dato { grid-column: 7 / span 2; }
+}
+@media (min-width: 1024px) {
+  .lp2-lugares__lista { margin-top: 80px; }
+  .lp2-lugar { padding-block: 40px; }
+  .lp2-lugar__nombre { grid-column: 1 / span 4; }
+  .lp2-lugar__dir { grid-column: 5 / span 4; }
+  .lp2-lugar__dato { grid-column: 10 / span 3; }
+}
+
+/* ============ 6 · Preguntas (blanco frío, solo texto) ============ */
+.lp2-preguntas { background: var(--blanco-frio); }
+.lp2-preguntas .lp2-h2 { grid-column: 1 / -1; }
+.lp2-faq { grid-column: 1 / -1; margin-top: 40px; }
+.lp2-faq > div { position: relative; padding-block: 24px; }
+.lp2-faq > div:first-child { padding-top: 0; }
+.lp2-faq > div:first-child::before { display: none; }
+.lp2-faq dd { margin-top: 10px; color: var(--pizarra); max-width: 34ch; }
+@media (min-width: 1024px) {
+  .lp2-preguntas .lp2-h2 { grid-column: 1 / span 4; }
+  .lp2-faq { grid-column: 6 / span 7; margin-top: 0; }
+  .lp2-faq > div { padding-block: 32px; }
+  .lp2-faq > div:first-child { padding-top: 0; }
+}
+
+/* ============ 7 · Cierre y pie (marino) ============ */
+.lp2-cierre__pie { margin-top: 40px; row-gap: 28px; }
+.lp2-cierre__pie > p { grid-column: 1 / -1; color: var(--bruma); max-width: 34ch; }
+.lp2-cierre__accion { grid-column: 1 / -1; display: grid; gap: 18px; justify-items: start; }
+.lp2-cierre__accion .lp2-boton { width: 100%; }
+@media (min-width: 768px) {
+  .lp2-cierre__pie > p { grid-column: 1 / span 4; }
+  .lp2-cierre__accion { grid-column: 5 / span 4; }
+}
+@media (min-width: 1024px) {
+  .lp2-cierre__pie { margin-top: 64px; }
+  .lp2-cierre__pie > p { grid-column: 1 / span 5; }
+  .lp2-cierre__accion { grid-column: 9 / span 4; }
+}
+.lp2-pie .lp2-wrap { border-top: 1px solid var(--filete-noche); padding-block: 28px 40px; display: grid; gap: 12px; color: var(--bruma); }
+.lp2-pie a { text-decoration: underline; text-underline-offset: 0.3em; }
+@media (min-width: 1024px) {
+  .lp2-pie .lp2-wrap { grid-template-columns: auto auto; justify-content: space-between; column-gap: 40px; }
+  .lp2-pie .lp2-wrap > :last-child { text-align: right; }
+}
+
+/* ============ Movimiento (§7, ajustado): solo transform, opacity y clip-path; nunca precio, fechas ni cédula ============
+   1. Entrada del héroe al cargar: el titular sube (900 ms, 140 ms entre líneas), el apoyo y el botón lo siguen, la
+      foto aparece desde el marino y la regla de la base se traza de izquierda a derecha. La ficha no se mueve.
+   2. Revelado al entrar en vista (useRevelado, una vez): textos que suben 18 px, placas que se descubren de abajo
+      arriba, la regla de los pasos y los filetes de Lugares y Preguntas que se trazan.
+   Con movimiento reducido (sistema o interruptor de la app) nada de esto existe: todo visible y quieto. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .lp2-heroe__titulo > * { animation: lp2-subir 900ms var(--lp2-ease) both; }
+  html:not([data-motion='reduced']) .lp2-heroe__titulo > :nth-child(2) { animation-delay: 140ms; }
+  html:not([data-motion='reduced']) .lp2-heroe__titulo > :nth-child(3) { animation-delay: 280ms; }
+  html:not([data-motion='reduced']) .lp2-heroe__apoyo { animation: lp2-subir 700ms var(--lp2-ease) 260ms both; }
+  html:not([data-motion='reduced']) .lp2-heroe__pie > .lp2-boton { animation: lp2-subir 700ms var(--lp2-ease) 340ms both; }
+  html:not([data-motion='reduced']) .lp2-heroe__foto img { animation: lp2-aparecer 1200ms ease-out both; }
+  html:not([data-motion='reduced']) .lp2-heroe__regla .lp2-regla--base { animation: lp2-trazar-base 1100ms var(--lp2-ease) 200ms both; }
+
+  html:not([data-motion='reduced']) .lp2 [data-rv-estado] {
+    transition:
+      opacity var(--lp2-rv) var(--lp2-ease),
+      transform var(--lp2-rv) var(--lp2-ease),
+      clip-path var(--lp2-rv-foto) var(--lp2-ease);
+    transition-delay: calc(var(--rv-i, 0) * 90ms);
+  }
+  html:not([data-motion='reduced']) .lp2 [data-rv='texto'][data-rv-estado='espera'] { opacity: 0; transform: translateY(18px); }
+  html:not([data-motion='reduced']) .lp2 [data-rv='foto'][data-rv-estado='espera'] { clip-path: inset(100% 0 0 0); }
+
+  /* La regla de los pasos y los filetes se trazan; el texto del renglón sube detrás (el dato no se mueve). */
+  html:not([data-motion='reduced']) .lp2 [data-rv='regla']::before,
+  html:not([data-motion='reduced']) .lp2 [data-rv='filete']::before,
+  html:not([data-motion='reduced']) .lp2 [data-rv='filete'] > :not(.lp2-dato) {
+    transition:
+      transform var(--lp2-rv-foto) var(--lp2-ease) calc(var(--rv-i, 0) * 90ms),
+      opacity var(--lp2-rv) var(--lp2-ease) calc(var(--rv-i, 0) * 90ms + 120ms);
+  }
+  html:not([data-motion='reduced']) .lp2 [data-rv='regla'][data-rv-estado='espera']::before { transform: scaleX(0); }
+  html:not([data-motion='reduced']) .lp2 [data-rv='filete'][data-rv-estado='espera']::before { transform: scaleX(0); }
+  html:not([data-motion='reduced']) .lp2 [data-rv='filete'][data-rv-estado='espera'] > :not(.lp2-dato) { opacity: 0; transform: translateY(12px); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  /* En celular la regla de los pasos es vertical: se traza de arriba abajo. */
+  html:not([data-motion='reduced']) .lp2 .lp2-val__pasos[data-rv-estado='espera']::before { transform: scaleY(0); }
+}
+
+@keyframes lp2-subir {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lp2-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lp2-trazar-base {
+  from { transform: scale(0, -1); }
+  to { transform: scale(1, -1); }
+}
+
+/* Al imprimir o guardar en PDF: todo visible, sin la barra fija. */
+@media print {
+  .lp2 [data-rv-estado] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .lp2 [data-rv-estado]::before { transform: none !important; }
+  .lp2-barra { position: static; }
+}

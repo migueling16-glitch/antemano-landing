@@ -1,0 +1,1196 @@
+/* Flujo #/agendar v2 «Regla y bata» (REDISENO.md §3-§5, §7 y §9; maqueta mockups/agendar-v2.html).
+   Azul marino y blanco, sin acento, sombras, degradados, esquinas redondeadas, cajas de ícono ni chips.
+   Todo va bajo la clase raíz .bf con tokens propios: no depende del tema de la app (claro u oscuro) ni de
+   landing.css, y no toca la landing vieja, las páginas de sede, la app del doctor ni el bot.
+   Movimiento: filas, días y horas cambian de fondo en 200 ms; la regla avanza en 300 ms; la pantalla entra con un
+   fundido de 180 ms. Con prefers-reduced-motion o con el interruptor de la app (html[data-motion='reduced']), nada. */
+
+/* 1. Tokens (único bloque con colores literales del módulo) ------------------------------------------------ */
+.bf {
+  --marino: #14213D;
+  --marino-hover: #22335A;
+  --blanco: #FFFFFF;
+  --blanco-frio: #F4F6FA;
+  --niebla: #E8EDF4;
+  --pista: #C5CEDC;
+  --pizarra: #3F4A63;
+  --bruma: #B4BED1;
+  --filete: #14213D;
+  --filete-noche: #3A4766;
+  --error: #B42318;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "Fragment Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-etiqueta: 13px;
+  --t-cuerpo: 18px;
+  --t-titulo: 27px;
+  --t-h2: clamp(42px, 5.6vw, 80px);
+  --t-display: clamp(58px, 10.6vw, 152px);
+  --t-marca: 21px;
+  --m: 20px;
+  --g: 16px;
+  --barra: 56px;
+  /* La regla: marcas que suben desde una línea base. Pista: marcas y base de 1 px. Avance: marcas de 1.5 px y base
+     de 2 px (se distingue de la pista de un vistazo). */
+  --regla-pista: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg stroke='%23000' stroke-width='1'%3E%3Cpath d='M.5 20V0M8.5 20v-6M16.5 20v-6M24.5 20v-6M32.5 20v-6M0 19.5h40'/%3E%3C/g%3E%3C/svg%3E");
+  --regla-avance: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg stroke='%23000'%3E%3Cpath stroke-width='1.5' d='M.75 20V0M8.75 20v-6M16.75 20v-6M24.75 20v-6M32.75 20v-6'/%3E%3Cpath stroke-width='2' d='M0 19h40'/%3E%3C/g%3E%3C/svg%3E");
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: light;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--blanco);
+  color: var(--marino);
+  font: 400 var(--t-cuerpo)/1.45 var(--sans);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  .bf {
+    --m: 40px;
+    --g: 24px;
+    --barra: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bf {
+    --t-cuerpo: 20px;
+    --t-titulo: 32px;
+    --t-marca: 24px;
+    --m: 64px;
+    --g: 32px;
+    --barra: 72px;
+  }
+}
+
+/* 2. Base dentro del flujo (especificidad baja con :where: las clases de abajo siempre ganan) -------------- */
+:where(.bf) h1,
+:where(.bf) h2,
+:where(.bf) p,
+:where(.bf) ul,
+:where(.bf) ol,
+:where(.bf) dl,
+:where(.bf) dd,
+:where(.bf) figure {
+  margin: 0;
+}
+
+:where(.bf) ul,
+:where(.bf) ol {
+  padding: 0;
+  list-style: none;
+}
+
+:where(.bf) p {
+  text-wrap: pretty;
+}
+
+:where(.bf) h1 {
+  text-wrap: balance;
+}
+
+:where(.bf) a {
+  color: inherit;
+}
+
+:where(.bf) button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+:where(.bf) img {
+  display: block;
+  max-width: 100%;
+}
+
+.bf :focus-visible {
+  outline: 3px solid var(--marino);
+  outline-offset: 3px;
+}
+
+.bf--marino :focus-visible {
+  outline-color: var(--blanco);
+}
+
+/* El titular de cada pantalla recibe el foco por programa (tabindex="-1") para que el lector lo anuncie; no es un
+   control, así que no lleva el anillo (si no, tras un Enter el titular se ve enmarcado) */
+.bf :is(h1, h2)[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+.bf ::selection {
+  background: var(--marino);
+  color: var(--blanco);
+}
+
+.bf--marino ::selection {
+  background: var(--blanco);
+  color: var(--marino);
+}
+
+/* 3. Tipografía (Newsreader 300/300i/400 · Host Grotesk 400/500 · Fragment Mono) -------------------------- */
+.bf-display {
+  font: 300 var(--t-display)/0.92 var(--serif);
+  letter-spacing: -0.035em;
+}
+
+.bf-h2 {
+  font: 300 var(--t-h2)/1 var(--serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.bf-titulo {
+  font: 400 var(--t-titulo)/1.15 var(--serif);
+  letter-spacing: -0.012em;
+}
+
+.bf-cuerpo {
+  font: 400 var(--t-cuerpo)/1.45 var(--sans);
+  letter-spacing: -0.011em;
+}
+
+/* La única mayúscula sostenida del módulo: el rótulo en mono, con tracking. */
+.bf-etiqueta {
+  font: 400 var(--t-etiqueta)/1.45 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bf-dato {
+  font: 400 var(--t-cuerpo)/1 var(--mono);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-gris {
+  color: var(--pizarra);
+}
+
+.bf--marino .bf-gris {
+  color: var(--bruma);
+}
+
+.bf-nowrap {
+  white-space: nowrap;
+}
+
+/* 4. Retícula ------------------------------------------------------------------------------------------------ */
+.bf-ancho {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--m);
+}
+
+/* Columna central de 880 px como máximo */
+.bf-col {
+  width: 100%;
+  max-width: calc(880px + 2 * var(--m));
+  margin-inline: auto;
+  padding-inline: var(--m);
+}
+
+.bf-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bf-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* La pantalla crece para que la barra fija quede abajo aunque el contenido sea corto. */
+.bf-pantalla {
+  flex: 1;
+  padding-top: 36px;
+  padding-bottom: 56px;
+}
+
+@media (min-width: 1024px) {
+  .bf-pantalla {
+    padding-top: 80px;
+  }
+}
+
+.bf-ayuda {
+  margin-top: 16px;
+  max-width: 46ch;
+}
+
+.bf-retomado {
+  padding-top: 16px;
+}
+
+/* 5. Barra: logotipo o «← Atrás», y «Paso N de M» ---------------------------------------------------------- */
+.bf-barra__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--barra);
+}
+
+.bf-marca {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  font: 400 var(--t-marca)/1 var(--serif);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bf-marca__regla {
+  display: inline-block;
+  width: 1px;
+  height: 20px;
+  background: currentColor;
+}
+
+.bf-atras {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font: 500 var(--t-cuerpo)/1 var(--sans);
+}
+
+.bf-atras .bf-flecha {
+  width: 20px;
+  transform: scaleX(-1);
+}
+
+/* 6. La regla: barra de progreso (pista #C5CEDC y avance marino) y regla completa (confirmación) ----------- */
+.bf-progreso {
+  position: relative;
+  height: 20px;
+}
+
+.bf-progreso::before,
+.bf-progreso__avance,
+.bf-regla {
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: var(--m) 0;
+  mask-position: var(--m) 0;
+  -webkit-mask-size: 40px 20px;
+  mask-size: 40px 20px;
+}
+
+.bf-progreso::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pista);
+  -webkit-mask-image: var(--regla-pista);
+  mask-image: var(--regla-pista);
+}
+
+.bf-progreso__avance {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  background: var(--marino);
+  -webkit-mask-image: var(--regla-avance);
+  mask-image: var(--regla-avance);
+}
+
+.bf-regla {
+  height: 20px;
+  background: currentColor;
+  -webkit-mask-image: var(--regla-avance);
+  mask-image: var(--regla-avance);
+}
+
+/* 7. Flecha, botón único y enlaces -------------------------------------------------------------------------- */
+.bf-flecha {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+}
+
+.bf-flecha::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+  transform-origin: 100% 0;
+}
+
+/* Botón único: la inversión de su banda (marino sobre blanco, blanco sobre marino). */
+.bf-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 60px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--marino);
+  color: var(--blanco);
+  font: 500 var(--t-cuerpo)/1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bf-boton[aria-disabled='true'] {
+  background: var(--pista);
+  color: var(--marino);
+  cursor: not-allowed;
+}
+
+.bf-boton.is-busy {
+  cursor: progress;
+}
+
+.bf--marino .bf-boton {
+  background: var(--blanco);
+  color: var(--marino);
+}
+
+@media (hover: hover) {
+  .bf-boton:not([aria-disabled='true']):hover {
+    background: var(--marino-hover);
+  }
+
+  .bf--marino .bf-boton:hover {
+    background: var(--niebla);
+  }
+
+  .bf-boton:not([aria-disabled='true']):hover .bf-flecha {
+    transform: translateX(6px);
+  }
+
+  .bf-atras:hover .bf-flecha {
+    transform: scaleX(-1) translateX(6px);
+  }
+}
+
+.bf-enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+/* Enlace bajo las opciones («Ya soy paciente», «Otra edad», «Prefiero no responder»), con 44 px de alto tocable */
+.bf-otra {
+  margin-top: 20px;
+}
+
+.bf-otra .bf-enlace {
+  display: inline-block;
+  padding-block: 10px;
+}
+
+/* Renglón de urgencia (tel:) */
+.bf-urgente {
+  margin-top: 24px;
+  color: var(--pizarra);
+}
+
+.bf-urgente .bf-enlace {
+  display: inline-block;
+  padding-block: 8px;
+}
+
+/* 8. Opciones: filas a todo lo ancho con filete de 1 px; lo elegido se invierte ----------------------------- */
+.bf-opciones {
+  margin-top: 40px;
+  border-bottom: 1px solid var(--filete);
+}
+
+.bf-opcion {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+  min-height: 84px;
+  padding: 18px 16px;
+  border-top: 1px solid var(--filete);
+  background: transparent;
+  color: var(--marino);
+  text-align: left;
+  text-decoration: none;
+}
+
+.bf-opcion__texto,
+.bf-opcion__texto > .bf-titulo {
+  display: block;
+  min-width: 0;
+}
+
+.bf-opcion__pista {
+  display: block;
+  margin-top: 6px;
+  color: var(--pizarra);
+}
+
+/* Pista que es una frase: texto normal (sans) gris, sin mayúsculas */
+.bf-opcion__nota {
+  max-width: 34em;
+  font: 400 var(--t-cuerpo)/1.4 var(--sans);
+  letter-spacing: -0.011em;
+}
+
+.bf-opcion.is-on {
+  background: var(--marino);
+  color: var(--blanco);
+}
+
+.bf-opcion.is-on .bf-opcion__pista {
+  color: var(--bruma);
+}
+
+.bf-opcion.is-on .bf-flecha {
+  transform: translateX(6px);
+}
+
+@media (hover: hover) {
+  .bf-opcion:hover {
+    background: var(--marino);
+    color: var(--blanco);
+  }
+
+  .bf-opcion:hover .bf-opcion__pista {
+    color: var(--bruma);
+  }
+
+  .bf-opcion:hover .bf-flecha {
+    transform: translateX(6px);
+  }
+}
+
+/* Varias opciones: el cuadro de 20 px se rellena; la fila no se invierte (el cuadro se tiene que ver) */
+.bf-opciones--multi .bf-opcion.is-on,
+.bf-opciones--multi .bf-opcion.is-on .bf-opcion__pista {
+  background: transparent;
+  color: var(--marino);
+}
+
+.bf-opciones--multi .bf-opcion.is-on .bf-opcion__pista {
+  color: var(--pizarra);
+}
+
+@media (hover: hover) {
+  .bf-opciones--multi .bf-opcion:hover {
+    background: var(--niebla);
+    color: var(--marino);
+  }
+
+  .bf-opciones--multi .bf-opcion:hover .bf-opcion__pista {
+    color: var(--pizarra);
+  }
+}
+
+.bf-opciones--acciones > li {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .bf-opciones {
+    margin-top: 64px;
+  }
+
+  .bf-opcion {
+    min-height: 104px;
+    padding-inline: 24px;
+  }
+}
+
+/* Cuadro de 20 px con filete de 1 px (varias opciones y casillas) */
+.bf-cuadro {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  background: transparent;
+}
+
+.bf-opcion.is-on .bf-cuadro,
+.bf-casilla__input:checked + .bf-cuadro {
+  border-color: var(--marino);
+  background: var(--marino);
+}
+
+.bf-opcion.is-on .bf-cuadro::after,
+.bf-casilla__input:checked + .bf-cuadro::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--blanco);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* 9. Edad: numerales en cuadros de 1 px ---------------------------------------------------------------------- */
+.bf-edades {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bf-edad {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  border: 1px solid var(--marino);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-edad.is-on {
+  background: var(--marino);
+  color: var(--blanco);
+}
+
+@media (hover: hover) {
+  .bf-edad:not(.is-on):hover {
+    background: var(--niebla);
+  }
+}
+
+@media (min-width: 768px) {
+  .bf-edades--9 {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+
+  .bf-edades--6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* 10. Horario: sin cajas. Días en 6 columnas con filetes verticales; horas con filete inferior -------------- */
+.bf-contexto {
+  margin-top: 20px;
+}
+
+.bf-contexto > span {
+  display: block;
+}
+
+.bf-contexto .bf-enlace {
+  display: inline-block;
+  padding-block: 6px;
+}
+
+.bf-mensaje {
+  margin-top: 20px;
+  max-width: 46ch;
+}
+
+.bf-bloque {
+  margin-top: 36px;
+}
+
+.bf-bloque__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
+.bf-bloque__cabeza > .bf-etiqueta:first-child {
+  color: var(--pizarra);
+}
+
+.bf-paginas {
+  display: inline-flex;
+  gap: 24px;
+}
+
+.bf-paginas .bf-enlace {
+  display: inline-block;
+  padding-block: 12px;
+}
+
+.bf-dias {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.bf-dia {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 84px;
+  padding: 14px 0 12px;
+  border-left: 1px solid var(--niebla);
+  background: transparent;
+}
+
+.bf-dia:first-child {
+  border-left: 0;
+}
+
+.bf-dia .bf-etiqueta {
+  color: var(--pizarra);
+}
+
+.bf-dia .bf-titulo {
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-horas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bf-hora {
+  min-height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--niebla);
+  background: transparent;
+  text-align: left;
+}
+
+/* Si la última fila queda incompleta, su filete sigue hasta el borde: una fila propia de alto 0 a todo lo ancho
+   que sube 1 px y se encima al filete de la última fila (con la fila llena, coincide con él) */
+.bf-horas::after {
+  content: "";
+  grid-column: 1 / -1;
+  margin-top: -1px;
+  border-bottom: 1px solid var(--niebla);
+}
+
+.bf-dia.is-on,
+.bf-hora.is-on {
+  background: var(--marino);
+  color: var(--blanco);
+}
+
+.bf-dia.is-on .bf-etiqueta {
+  color: var(--blanco);
+}
+
+.bf-hora.is-on {
+  position: relative;
+  z-index: 1; /* su filete marino queda sobre el de la fila de cierre */
+  border-bottom-color: var(--marino);
+}
+
+@media (hover: hover) {
+  .bf-dia:not(.is-on):hover,
+  .bf-hora:not(.is-on):hover {
+    background: var(--niebla);
+  }
+}
+
+@media (min-width: 768px) {
+  .bf-horas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .bf-bloque {
+    margin-top: 48px;
+  }
+}
+
+/* «Ver rangos de tratamiento» */
+.bf-rangos {
+  margin-top: 36px;
+}
+
+.bf-rangos > summary {
+  display: inline-block;
+  padding-block: 10px;
+  list-style: none;
+}
+
+.bf-rangos > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bf-rangos__cuerpo > * + * {
+  margin-top: 16px;
+}
+
+.bf-rangos__cuerpo {
+  margin-top: 12px;
+}
+
+.bf-lista {
+  border-top: 1px solid var(--niebla);
+}
+
+.bf-lista > li {
+  display: grid;
+  gap: 6px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--niebla);
+}
+
+.bf-lista--clinicas {
+  margin-top: 32px;
+}
+
+.bf-lista a {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.bf-nota {
+  margin-top: 24px;
+  max-width: 52ch;
+}
+
+/* 11. Barra fija abajo: «Su horario» y la fecha en serif, y el botón ---------------------------------------- */
+.bf-accion {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: var(--blanco);
+  border-top: 1px solid var(--filete);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bf-accion__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 14px;
+}
+
+.bf-accion__resumen {
+  min-width: 0;
+}
+
+.bf-accion__resumen > span {
+  display: block;
+}
+
+.bf-accion__fila > .bf-boton:only-child {
+  margin-left: auto;
+}
+
+@media (max-width: 767px) {
+  .bf-accion__fila > .bf-boton:only-child {
+    flex: 1;
+  }
+}
+
+@media (max-width: 379px) {
+  .bf-accion .bf-boton {
+    gap: 16px;
+    padding-inline: 18px;
+  }
+
+  .bf-accion .bf-flecha {
+    width: 24px;
+  }
+}
+
+/* 12. Aviso en línea y consentimiento ------------------------------------------------------------------------ */
+.bf-aviso {
+  margin-top: 24px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--marino);
+}
+
+.bf-aviso[role='alert'] {
+  border-left-color: var(--error);
+}
+
+.bf-aviso__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 4px;
+}
+
+.bf-aviso__acciones .bf-enlace {
+  display: inline-block;
+  padding-block: 10px;
+}
+
+.bf-legal {
+  margin-top: 16px;
+  max-width: 60ch;
+}
+
+.bf-legal > p + p {
+  margin-top: 12px;
+}
+
+/* 13. Datos de contacto: línea inferior de 2 px y rótulo en etiqueta ---------------------------------------- */
+.bf-form {
+  margin-top: 32px;
+  display: grid;
+  gap: 28px;
+}
+
+.bf-form-edad {
+  margin-top: 32px;
+  max-width: 320px;
+}
+
+.bf-campo {
+  display: grid;
+  gap: 6px;
+}
+
+.bf-campo__rotulo {
+  color: var(--pizarra);
+}
+
+.bf-campo__input {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid var(--marino);
+  border-radius: 0;
+  background: transparent;
+  color: var(--marino);
+  font: 400 var(--t-cuerpo)/1.3 var(--sans);
+  letter-spacing: -0.011em;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+textarea.bf-campo__input {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.bf-campo__input::placeholder {
+  color: var(--pizarra);
+}
+
+/* Foco del campo: la línea se engrosa y el fondo se aclara (sin caja ni sombra) */
+.bf .bf-campo__input:focus-visible {
+  outline: 0;
+  padding-bottom: 6px;
+  border-bottom-width: 4px;
+  background: var(--blanco-frio);
+}
+
+.bf-campo.is-invalid .bf-campo__input {
+  border-bottom-color: var(--error);
+}
+
+.bf-error {
+  color: var(--error);
+  font: 400 var(--t-cuerpo)/1.45 var(--sans);
+}
+
+.bf-casillas {
+  display: grid;
+  gap: 12px;
+}
+
+.bf-casilla {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+  min-height: 44px;
+  padding-block: 6px;
+  cursor: pointer;
+}
+
+.bf-casilla__input {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+}
+
+.bf-casilla > .bf-cuadro {
+  margin-top: 3px;
+}
+
+.bf-casilla__input:focus-visible + .bf-cuadro {
+  outline: 3px solid var(--marino);
+  outline-offset: 3px;
+}
+
+.bf-casilla.is-invalid > .bf-cuadro {
+  border: 2px solid var(--error);
+}
+
+.bf-casilla__texto a {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* 14. Revisión (respaldo) ----------------------------------------------------------------------------------- */
+.bf-resumen {
+  margin-top: 32px;
+  border-top: 1px solid var(--filete);
+}
+
+.bf-resumen__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: center;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--niebla);
+}
+
+.bf-resumen__fila > dt {
+  grid-column: 1 / -1;
+}
+
+.bf-resumen__cambiar .bf-enlace {
+  display: inline-block;
+  padding-block: 10px;
+}
+
+/* 15. Pie: una sola línea legal en etiqueta ------------------------------------------------------------------ */
+.bf-pie {
+  padding-block: 20px 28px;
+  border-top: 1px solid var(--niebla);
+}
+
+.bf-pie a {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.bf--marino .bf-pie {
+  border-top-color: var(--filete-noche);
+}
+
+/* En la confirmación el texto va en la retícula ancha (logotipo y fecha a la izquierda): el pie, alineado con ella */
+.bf-confirma .bf-pie .bf-col {
+  max-width: 1440px;
+}
+
+/* 16. Confirmación (marino): domina la fecha. La regla completa, bajo la barra, dice «listo». ----------------- */
+.bf--marino {
+  background: var(--marino);
+  color: var(--blanco);
+}
+
+.bf-confirma .bf-regla {
+  color: var(--blanco);
+}
+
+.bf-confirma__escena {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bf-confirma__cuerpo {
+  position: relative;
+  flex: 1;
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+.bf-confirma__titulo > span {
+  display: block;
+}
+
+.bf-confirma__titulo > .bf-h2 {
+  margin-top: 12px;
+}
+
+.bf-confirma__fecha {
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-confirma__fecha em {
+  display: block;
+  font-style: italic;
+  letter-spacing: -0.03em;
+}
+
+.bf-confirma__lugar {
+  margin-top: 24px;
+  max-width: 34ch;
+}
+
+.bf-confirma__nota {
+  margin-top: 16px;
+  max-width: 40ch;
+}
+
+.bf-confirma__paso {
+  margin-top: 28px;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.bf-confirma__paso .bf-boton {
+  width: 100%;
+}
+
+.bf-confirma__enlaces {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.bf-confirma__enlaces .bf-enlace {
+  display: inline-block;
+  padding-block: 8px;
+}
+
+.bf-confirma__estado {
+  margin-top: 8px;
+}
+
+.bf-confirma__estado a {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.bf-confirma__ficha {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.bf-confirma__foto {
+  display: none;
+}
+
+.bf-paso-final {
+  margin-top: 28px;
+}
+
+@media (min-width: 768px) {
+  .bf-confirma__paso .bf-boton {
+    width: auto;
+  }
+}
+
+/* Escritorio: la composición del héroe (§6). La foto cubre toda la escena, como en el héroe de la landing: el doctor
+   queda a la derecha (≈44vw, object-position 80%) y el texto, en las col. 1-7, sobre el fondo vacío de la foto. Así
+   no hay costura entre el marino de la página y el de la foto: los bordes de la escena coinciden con la regla
+   (arriba) y con el filete del pie (abajo). */
+@media (min-width: 1024px) {
+  .bf-confirma__cuerpo {
+    position: relative; /* sobre la foto */
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--g);
+    align-content: start;
+    padding-top: 64px;
+  }
+
+  .bf-confirma__cuerpo > * {
+    grid-column: 1 / span 7;
+  }
+
+  .bf-confirma__foto {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 80% 0;
+  }
+}
+
+/* 17. Movimiento (§7): solo con movimiento completo y sin preferencia de reducirlo ---------------------------- */
+@keyframes bf-entra {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bf-entra-atras {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] .bf .m-step:not([data-dir='none']) {
+    animation: bf-entra 180ms var(--ease) both;
+  }
+
+  html[data-motion='full'] .bf .m-step[data-dir='back'] {
+    animation-name: bf-entra-atras;
+  }
+
+  html:not([data-motion='reduced']) .bf-progreso__avance {
+    transition: width 300ms ease-out;
+  }
+
+  html:not([data-motion='reduced']) .bf-opcion,
+  html:not([data-motion='reduced']) .bf-edad,
+  html:not([data-motion='reduced']) .bf-dia,
+  html:not([data-motion='reduced']) .bf-hora,
+  html:not([data-motion='reduced']) .bf-boton {
+    transition: background-color 200ms ease-out, color 200ms ease-out;
+  }
+
+  html:not([data-motion='reduced']) .bf-flecha {
+    transition: transform 200ms ease-out;
+  }
+
+  html:not([data-motion='reduced']) .bf-cuadro {
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  }
+}

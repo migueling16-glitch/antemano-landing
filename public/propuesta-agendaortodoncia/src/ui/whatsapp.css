@@ -1,0 +1,470 @@
+/* Teléfono de WhatsApp (PhoneFrame, WaBubble, WaListSheet… de ui/PhoneFrame.js). Antes vivía en styles.css §9.
+   Lo cargan con ensureStylesheet('wa-phone-css', …) el simulador del bot (#/bot) y la app del doctor (#/app, vistas
+   previas de mensajes); la landing y el flujo no lo descargan.
+   El teléfono conserva la apariencia de WhatsApp (tokens --wa-* de styles.css y tipografía del sistema). Los pocos
+   colores propios del simulador (marco del teléfono, verde de envío) viven aquí como respaldo de variables locales
+   (--wa-bezel-*, --wa-green*, --wa-shade), no en §2.
+   DISENO.md §6.2: mensajes con opacidad y 8 px en 200 ms (al instante con movimiento reducido), puntos de
+   "escribiendo" con pulso de opacidad (sin desplazamiento), sin scroll suave en CSS (lo decide el JS según el modo). */
+.phone {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+.phone {
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  padding: 10px;
+  border-radius: 44px;
+  background: linear-gradient(160deg, var(--wa-bezel-a, #2a3533) 0%, var(--wa-bezel-b, #121a19) 100%);
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 0 0 1.5px var(--wa-bezel-line, rgba(255, 255, 255, 0.08));
+}
+
+.phone__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(760px, calc(100dvh - 120px));
+  min-height: 520px;
+  border-radius: 34px;
+  overflow: hidden;
+  background: var(--wa-chat-bg);
+}
+
+.phone--bare {
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.phone--bare .phone__screen {
+  height: 100dvh;
+  min-height: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 480px) {
+  .phone {
+    padding: 6px;
+    border-radius: 32px;
+  }
+
+  .phone__screen {
+    border-radius: 26px;
+    height: calc(100dvh - 96px);
+    min-height: 480px;
+  }
+}
+
+.wa-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 10px;
+  padding-top: max(14px, env(safe-area-inset-top));
+  background: var(--wa-header);
+  color: var(--wa-header-text);
+}
+
+.wa-header__back {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.wa-header__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.wa-header__title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-header__subtitle {
+  font-size: 0.75rem;
+  opacity: 0.82;
+}
+
+.wa-header__icons {
+  display: flex;
+  gap: 16px;
+  opacity: 0.9;
+}
+
+.wa-verified {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--c-wa-brand);
+  color: var(--wa-green-ink, #ffffff);
+  flex-shrink: 0;
+}
+
+.wa-chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px 16px;
+  background-color: var(--wa-chat-bg);
+  background-image:
+    radial-gradient(var(--wa-pattern) 1.2px, transparent 1.3px),
+    radial-gradient(var(--wa-pattern) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position:
+    0 0,
+    11px 11px;
+}
+
+.wa-row {
+  display: flex;
+  margin-top: 6px;
+  animation: bot-msg-in var(--m-base) var(--ease-out) both;
+}
+
+.wa-row--out {
+  justify-content: flex-end;
+}
+
+.wa-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 84%;
+}
+
+.wa-bubble {
+  position: relative;
+  padding: 7px 9px 6px 10px;
+  border-radius: 10px;
+  color: var(--wa-text);
+  font-size: 0.92rem;
+  line-height: 1.42;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  overflow-wrap: anywhere;
+}
+
+.wa-bubble--in {
+  background: var(--wa-in);
+  border-top-left-radius: 2px;
+}
+
+.wa-bubble--out {
+  background: var(--wa-out);
+  border-top-right-radius: 2px;
+}
+
+.wa-bubble__text {
+  white-space: pre-wrap;
+}
+
+.wa-bubble__text a {
+  color: var(--wa-tick);
+}
+
+.wa-bubble__meta {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 6px 0 -4px 10px;
+  font-size: 0.68rem;
+  color: var(--wa-meta);
+  white-space: nowrap;
+}
+
+.wa-bubble--out .wa-bubble__meta,
+.wa-bubble--out .wa-ticks {
+  color: var(--wa-meta-out);
+}
+
+.wa-ticks {
+  color: var(--wa-meta);
+}
+
+.wa-ticks.is-read {
+  color: var(--wa-tick);
+}
+
+.wa-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wa-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--wa-in);
+  color: var(--wa-button-text);
+  font-weight: 650;
+  font-size: 0.9rem;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+
+@media (hover: hover) {
+  .wa-button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--wa-in) 92%, var(--wa-meta));
+  }
+}
+
+.wa-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wa-button--list {
+  border-top: 1px solid color-mix(in srgb, var(--wa-meta) 25%, transparent);
+}
+
+.wa-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.wa-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wa-meta);
+  animation: bot-typing 1.2s ease-in-out 1;
+}
+
+.wa-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.wa-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.wa-system {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 4px;
+}
+
+.wa-system span {
+  max-width: 88%;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--wa-system);
+  color: var(--wa-meta);
+  font-size: 0.72rem;
+  text-align: center;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.1);
+}
+
+.wa-system--date span {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.wa-footer {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+  background: var(--wa-chat-bg);
+}
+
+.wa-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 24px;
+  background: var(--wa-in);
+  color: var(--wa-meta);
+  font-size: 0.95rem;
+}
+
+.wa-input > span,
+.wa-input > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.wa-input > input {
+  border: 0;
+  background: transparent;
+  color: var(--wa-text);
+  outline: none;
+  min-height: 44px;
+}
+
+/* El campo real del simulador (#/bot): el anillo de foco va en la píldora entera (el <input> no lo dibuja). */
+.wa-input:focus-within {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.wa-mic,
+.wa-send {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wa-green, #00a884);
+  color: var(--wa-green-ink, #ffffff);
+}
+
+.wa-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  background: var(--wa-shade, rgba(0, 0, 0, 0.35));
+  animation: fade-in var(--m-base) var(--ease-out);
+}
+
+.wa-sheet {
+  width: 100%;
+  max-height: 78%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px 18px 0 0;
+  background: var(--wa-in);
+  color: var(--wa-text);
+  animation: slide-up var(--m-step-in) var(--ease-out);
+}
+
+.wa-sheet__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-weight: 700;
+  border-bottom: 1px solid color-mix(in srgb, var(--wa-meta) 20%, transparent);
+}
+
+.wa-sheet__close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.wa-sheet__body {
+  overflow-y: auto;
+  padding: 4px 0 12px;
+}
+
+.wa-sheet__group-title {
+  padding: 10px 18px 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--wa-green, #00a884);
+}
+
+.wa-sheet__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.wa-sheet__row:hover {
+  background: color-mix(in srgb, var(--wa-meta) 10%, transparent);
+}
+
+.wa-sheet__row-label {
+  font-size: 0.95rem;
+}
+
+.wa-sheet__row-desc {
+  grid-column: 1;
+  font-size: 0.78rem;
+  color: var(--wa-meta);
+}
+
+.wa-sheet__radio {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--wa-meta);
+}
+
+@keyframes bot-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes bot-typing {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Modo lite: solo opacidad. Movimiento reducido (sistema o interruptor): todo aparece al instante. */
+html[data-motion='lite'] .wa-row {
+  animation-name: fade-in;
+}
+
+html[data-motion='reduced'] .wa-row,
+html[data-motion='reduced'] .wa-sheet,
+html[data-motion='reduced'] .wa-sheet-backdrop,
+html[data-motion='reduced'] .wa-typing span {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-row,
+  .wa-sheet,
+  .wa-sheet-backdrop,
+  .wa-typing span {
+    animation: none;
+  }
+}

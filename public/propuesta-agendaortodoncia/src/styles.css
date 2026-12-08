@@ -1,0 +1,3670 @@
+/* ==========================================================================
+   Sistema visual — Dr. Jesús Ibarra · Agendado perfilado
+   Dirección "Luz de ventana" (DISENO.md): cal y nogal, pino para lo que se toca, barro para el hilo, ocre para
+   las cédulas. Mobile-first (360 px). Regla madre: se mueven los marcos, nunca los datos.
+   Índice: 1 tokens · 2 base · 3 tipografía · 4 layout · 5 utilidades · 6 componentes
+           7 patrones (listas, timeline, tabla, callout) · 8 shells (landing/app) · 9 WhatsApp
+           10 demo · 11 movimiento
+   ========================================================================== */
+
+/* 1. Tokens — DISENO.md §2. Una sola fuente de verdad por tema. ------------- */
+
+/* Tipografía (§2.4). Fraunces y Nunito Sans llegan de Google Fonts (index.html, ejes fijos; excepción del prototipo:
+   al publicar se autoalojan). Estos respaldos con métricas ajustadas evitan el salto mientras llegan. */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  font-weight: 600;
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold'), local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 87.5%;
+  ascent-override: 112%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Nunito Sans Fallback';
+  font-weight: 400;
+  src: local('Roboto'), local('Roboto-Regular'), local('Arial'), local('ArialMT');
+  size-adjust: 100%;
+  ascent-override: 101%;
+  descent-override: 35%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Nunito Sans Fallback';
+  font-weight: 700;
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 102%;
+  ascent-override: 99%;
+  descent-override: 34.5%;
+  line-gap-override: 0%;
+}
+
+/* Tema claro (el diseño principal). Las mismas claves que el oscuro: lo comprueba tests/design.test.mjs. */
+:root {
+  color-scheme: light;
+
+  /* Superficies y texto ("cal" y "nogal") */
+  --c-bg: #f8f4ee;            /* fondo general */
+  --c-bg-soft: #f1ebe1;       /* secciones alternas; pausa "Valorar no es tratar" */
+  --c-surface: #fffdf9;       /* tarjetas, opciones, campos */
+  --c-surface-2: #fbf7f1;     /* filas, subtarjetas */
+  --c-surface-sunken: #ece5da;/* pie legal */
+  --c-border: #e4dccf;        /* decorativo: tarjetas informativas, filetes */
+  --c-border-strong: #cfc4b4; /* decorativo fuerte: divisores, pista del progreso */
+  --c-control-border: #857864;/* todo lo que se toca (WCAG 1.4.11) */
+  --c-text: #2a2420;
+  --c-text-muted: #5a4f46;
+  --c-text-subtle: #6b6057;   /* nunca bajo 13 px */
+
+  /* Acción ("pino"): un solo color de marca para lo que se toca o se elige */
+  --c-primary: #2b5c4b;
+  --c-primary-hover: #224b3d;
+  --c-primary-soft: #e3ece5;  /* fondo de "Dato útil" y avisos de marca */
+  --c-primary-softer: #eef3ee;/* fondo de la opción elegida */
+  --c-primary-text: #245040;  /* enlaces y texto de marca sobre claros */
+  --c-on-primary: #ffffff;
+  --c-focus: #2b5c4b;
+
+  /* Barro: rótulos, el hilo y un subrayado por pantalla. Nunca botón ni alarma. */
+  --c-accent: #a24a2a;
+  --c-accent-hover: #8a3e22;
+  --c-accent-soft: #f6e4d9;
+  --c-accent-text: #a24a2a;
+  --c-on-accent: #ffffff;
+
+  /* Ocre "cantera": cédulas y filetes finos */
+  --c-gold: #7a5a1f;
+
+  /* Estado del dato "de ejemplo" */
+  --c-example-bg: #f6ecd8;
+  --c-example-text: #6a4a10;
+  --c-example-border: #9a7426;
+
+  /* Marcadores de foto */
+  --c-ph-bg: #ece5da;
+  --c-ph-line: #ddd3c4;
+  --c-ph-ink: #5a4f46;
+
+  /* Estados: siempre con ícono y texto */
+  --c-success: #2f6b45;
+  --c-success-soft: #e4efe6;
+  --c-warning: #7d5500;
+  --c-warning-solid: #d8981e;
+  --c-warning-soft: #f6ecd8;
+  --c-danger: #a8322a;
+  --c-danger-hover: #8c2a23;
+  --c-danger-soft: #f7e3df;
+  --c-info: #2c5c87;
+  --c-info-soft: #e3ebf3;
+  --c-neutral-soft: #ece6dc;
+  --c-neutral-text: #4f463e;
+
+  /* WhatsApp: solo el ícono del botón de nivel 2 y el botón del simulador */
+  --c-wa: #168045;
+  --c-wa-hover: #126b3a;
+  --c-on-wa: #ffffff;
+  --c-wa-brand: #25d366;
+  /* Simulador: conserva la apariencia de WhatsApp */
+  --wa-header: #0b6b5e;
+  --wa-header-text: #ffffff;
+  --wa-chat-bg: #efe7dc;
+  --wa-pattern: rgba(120, 100, 70, 0.07);
+  --wa-in: #ffffff;
+  --wa-out: #d9fdd3;
+  --wa-text: #111b21;
+  --wa-meta: #56656e;
+  --wa-meta-out: #56705a;
+  --wa-tick: #53bdeb;
+  --wa-button-text: #0a7c6c;
+  --wa-system: #fff6d6;
+
+  --c-overlay: rgba(42, 36, 32, 0.5);
+  --hero-light: linear-gradient(160deg, rgba(255, 250, 242, 0.9) 0%, rgba(255, 250, 242, 0) 46%); /* luz diagonal estática */
+  --hero-glow: none; /* obsoleto: se quita de .lp-hero */
+
+  /* Sombras (§2.6): las tarjetas llevan --shadow-sm como máximo */
+  --shadow-sm: 0 1px 2px rgba(42, 36, 32, 0.06);
+  --shadow-md: 0 10px 24px -14px rgba(42, 36, 32, 0.22);
+  --shadow-lg: 0 24px 48px -16px rgba(42, 36, 32, 0.28);
+  --shadow-bar: 0 -1px 0 var(--c-border), 0 -8px 24px rgba(42, 36, 32, 0.08);
+}
+
+/* Tema oscuro "Noche de Analco": se separa con borde, no con sombra. Existe una sola vez: el script del <head>
+   siempre pone data-theme (sin JS se ve el claro). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --c-bg: #171411;
+  --c-bg-soft: #1c1814;
+  --c-surface: #211c18;
+  --c-surface-2: #27211c;
+  --c-surface-sunken: #120f0d;
+  --c-border: #3a322a;
+  --c-border-strong: #4a4036;
+  --c-control-border: #8b7f70;
+  --c-text: #efe7dc;
+  --c-text-muted: #c4b8a8;
+  --c-text-subtle: #a99d8e;
+
+  --c-primary: #8fc7ad;
+  --c-primary-hover: #a6d4be;
+  --c-primary-soft: #1f3229;
+  --c-primary-softer: #1a2a22;
+  --c-primary-text: #9fd3bb;
+  --c-on-primary: #0f241b;
+  --c-focus: #8fc7ad;
+
+  --c-accent: #e79c76;
+  --c-accent-hover: #efae8c;
+  --c-accent-soft: #33231a;
+  --c-accent-text: #efae8c;
+  --c-on-accent: #1d0f08;
+
+  --c-gold: #d4b36f;
+
+  --c-example-bg: #30260f;
+  --c-example-text: #e8c46c;
+  --c-example-border: #9c7a2e;
+
+  --c-ph-bg: #241f1a;
+  --c-ph-line: #322a23;
+  --c-ph-ink: #c4b8a8;
+
+  --c-success: #7cc49a;
+  --c-success-soft: #15291d;
+  --c-warning: #e2b85c;
+  --c-warning-solid: #e2b85c;
+  --c-warning-soft: #30260f;
+  --c-danger: #f0928a;
+  --c-danger-hover: #f6aaa3;
+  --c-danger-soft: #3a1b18;
+  --c-info: #8fb9e3;
+  --c-info-soft: #182634;
+  --c-neutral-soft: #2a241e;
+  --c-neutral-text: #c4b8a8;
+
+  --c-wa: #25d366;
+  --c-wa-hover: #3ee07c;
+  --c-on-wa: #04210f;
+  --c-wa-brand: #25d366; /* igual que en el claro */
+  --wa-header: #1f2c33;
+  --wa-header-text: #e9edef;
+  --wa-chat-bg: #0b141a;
+  --wa-pattern: rgba(255, 255, 255, 0.025);
+  --wa-in: #202c33;
+  --wa-out: #005c4b;
+  --wa-text: #e9edef;
+  --wa-meta: #8696a0;
+  --wa-meta-out: #b6d0c9;
+  --wa-tick: #53bdeb;
+  --wa-button-text: #53bdeb;
+  --wa-system: #182229;
+
+  --c-overlay: rgba(0, 0, 0, 0.6);
+  --hero-light: linear-gradient(160deg, rgba(239, 231, 220, 0.05) 0%, rgba(239, 231, 220, 0) 46%);
+  --hero-glow: none; /* igual que en el claro */
+
+  --shadow-sm: none;
+  --shadow-md: 0 0 0 1px var(--c-border);
+  --shadow-lg: 0 0 0 1px var(--c-border-strong), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+  --shadow-bar: 0 -1px 0 var(--c-border);
+}
+
+/* Tokens que no cambian con el tema */
+:root {
+  /* Tipografía (§2.4) */
+  --font-display: 'Fraunces', 'Fraunces Fallback', 'Noto Serif', Georgia, serif;
+  --font-sans: 'Nunito Sans', 'Nunito Sans Fallback', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Escala fluida: 360 → 1280 px. La parte en rem respeta el zoom (1.4.4). */
+  --fs-xs: 0.8125rem;                                      /* 13: legal secundario y chips. Mínimo absoluto. */
+  --fs-sm: 0.9375rem;                                      /* 15: notas, cédula, rótulos, etiquetas de ficha */
+  --fs-md: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);    /* 17-18: cuerpo, botones, opciones */
+  --fs-lg: clamp(1.125rem, 1.07rem + 0.3vw, 1.25rem);      /* 18-20: bajadas */
+  --fs-xl: clamp(1.1875rem, 1.12rem + 0.35vw, 1.375rem);   /* 19-22: h3 (Nunito 700) */
+  --fs-2xl: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);     /* 22-28: preguntas del flujo; h1 de sede en móvil */
+  --fs-3xl: clamp(1.625rem, 1.35rem + 1.4vw, 2.375rem);    /* 26-38: h2 */
+  --fs-display: clamp(2.125rem, 1.6rem + 2.6vw, 3.5rem);   /* 34-56: h1 */
+  --fs-figure: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);     /* 28-40: una cifra suelta */
+  --lh-tight: 1.1;
+  --lh-snug: 1.3;
+  --lh-body: 1.6;
+  --measure: 62ch;
+
+  /* Espaciado, retícula y puntos de quiebre (§2.5) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+  --s-24: 96px;
+  --gutter: 20px;
+  --section-y: clamp(56px, 8vw + 28px, 112px); /* ritmo vertical de sección */
+  --maxw: 1120px;
+  --maxw-narrow: 600px; /* flujo y textos */
+  --tap: 44px;
+  --tap-lg: 56px;       /* opciones del flujo */
+  --topbar-h: 56px;
+  --bar-h: 64px;
+
+  /* Radios y capas (§2.6) */
+  --r-xs: 6px;       /* chips de estado */
+  --r-sm: 10px;      /* campos, filas */
+  --r-md: 14px;      /* tarjetas, opciones del flujo, horarios */
+  --r-lg: 20px;      /* fotos, marcadores, fichas */
+  --r-xl: 28px;      /* hojas inferiores */
+  --r-full: 999px;   /* botones (píldora) y chips de filtro */
+  --r-arch: 999px 999px var(--r-lg) var(--r-lg); /* SOLO retrato del doctor y monograma */
+
+  --z-raised: 1;
+  --z-local: 5;
+  --z-sticky: 30;
+  --z-thread: 31;
+  --z-bar: 35;
+  --z-fab: 36;
+  --z-demo: 40;
+  --z-overlay: 60;
+  --z-toast: 80;
+
+  /* Movimiento (§2.7): duraciones */
+  --m-instant: 80ms;   /* :active, presión */
+  --m-fast: 120ms;     /* hover, foco, palomita de opción */
+  --m-base: 200ms;     /* cambios de estado, barra fija, avisos */
+  --m-advance: 200ms;  /* espera entre el toque y el avance automático (no es animación) */
+  --m-step-in: 280ms;  /* entrada de pregunta del flujo */
+  --m-enter: 360ms;    /* revelado de bloque en la landing (280 en móvil) */
+  --m-draw: 400ms;     /* trazo de líneas (hilo, ruta) */
+  --m-progress: 400ms; /* relleno del progreso */
+  --m-peak: 560ms;     /* único pico: confirmación de la cita, una vez */
+  --m-stagger: 60ms;   /* entre hermanos; máximo 4 (índices 0-3) */
+  /* distancias: solo translate */
+  --m-rise: 12px;      /* revelado de bloque (8 en móvil) */
+  --m-shift: 12px;     /* pregunta del flujo, eje X */
+  /* curvas */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);   /* entradas */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);        /* salidas */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);  /* progreso y cambios de estado */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); /* llega y se asienta, sin rebote: palomitas y pico */
+  /* compatibilidad: la app y el bot siguen usando estos nombres */
+  --dur-fast: var(--m-fast);
+  --dur: var(--m-base);
+  --dur-slow: var(--m-enter);
+  --ease: var(--ease-out);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --m-enter: 280ms;
+    --m-rise: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m-rise: 0px;
+    --m-shift: 0px;
+    --m-stagger: 0ms;
+    --m-enter: 0ms;
+    --m-step-in: 0ms;
+    --m-draw: 0ms;
+    --m-progress: 0ms;
+    --m-peak: 0ms;
+  }
+}
+
+html[data-motion='reduced'] {
+  --m-rise: 0px;
+  --m-shift: 0px;
+  --m-stagger: 0ms;
+  --m-enter: 0ms;
+  --m-step-in: 0ms;
+  --m-draw: 0ms;
+  --m-progress: 0ms;
+  --m-peak: 0ms;
+}
+
+/* 2. Base ------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* El foco y las anclas nunca quedan tapados por la barra superior ni por la barra fija (WCAG 2.4.11) */
+  scroll-padding-top: calc(var(--topbar-h) + 16px);
+  scroll-padding-bottom: calc(var(--bar-h) + 24px + env(safe-area-inset-bottom));
+}
+
+/* El scroll es del navegador: desplazamiento suave solo para anclas internas, con movimiento completo. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body.has-overlay {
+  overflow: hidden;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+a {
+  color: var(--c-primary-text);
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Foco: 2 px pino con 2 px de separación (el pino contra el botón pino mide 1:1; la separación lo hace visible). */
+:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--c-primary-soft);
+}
+
+hr,
+.divider {
+  border: 0;
+  border-top: 1px solid var(--c-border);
+  margin: var(--s-6) 0;
+}
+
+#app {
+  min-height: 100dvh;
+}
+
+.noscript {
+  padding: var(--s-6);
+  text-align: center;
+}
+
+/* Hero estático de index.html (#static-shell, §5.3) y aviso "Cargando…" (#boot): el script del <head> marca
+   html.no-static-hero fuera de la landing. Sin JS se ve el hero y no el aviso. */
+#boot {
+  display: none;
+}
+
+html.no-static-hero #boot {
+  display: flex;
+}
+
+html.no-static-hero #static-shell {
+  display: none;
+}
+
+/* Base de la firma del doctor (monograma + nombre + cédula) para que el hero estático se vea bien antes del JS.
+   La landing la refina en landing.css (DoctorSign, §5.3). */
+.doc-sign {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.doc-sign__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+/* 3. Tipografía ------------------------------------------------------------ */
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+/* Fraunces 600 (instancia fija): titulares y cifras sueltas. Nunca bajo 20 px, ni en botones, formularios o datos. */
+.display,
+.h1,
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.display {
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.012em;
+}
+
+.h1 {
+  font-size: var(--fs-3xl);
+  line-height: 1.15;
+}
+
+.h2 {
+  font-size: var(--fs-3xl);
+  line-height: 1.15;
+}
+
+.h3 {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+}
+
+.h4 {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+}
+
+/* Rótulo: tipo oración (sin mayúsculas sostenidas), barro, precedido de un hilo de 16 × 2 px. */
+.eyebrow {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  color: var(--c-accent-text);
+}
+
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  margin-right: var(--s-2);
+  vertical-align: middle;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+/* Bajada: en --c-text (no apagado: con brillo bajo se pierde). */
+.lead {
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+  color: var(--c-text);
+}
+
+/* Credencial: ocre, 15 px, 700. Nunca a 13 px ni animada. */
+.credential {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--c-gold);
+}
+
+/* Cifra suelta (precio de la valoración, fecha de la ficha de visita, "x/8" de la app) */
+.figure {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-figure);
+  line-height: 1.1;
+}
+
+/* Cifra que se compara (rangos, mensualidades, horarios, tablas, cédulas): Nunito Sans ya tiene cifras tabulares. */
+.num {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+/* Texto legal */
+.legal-text {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--c-text-subtle);
+}
+
+/* Filete ocre de 32 px bajo el rótulo de las secciones de confianza (doctor, precios, cierre). */
+.rule-gold {
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--c-gold);
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: var(--s-3);
+}
+
+.link {
+  color: var(--c-primary-text);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.link-subtle {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--c-border-strong);
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (hover: hover) {
+  .link-subtle:hover {
+    color: var(--c-primary-text);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* 4. Layout ---------------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container--narrow {
+  max-width: calc(var(--maxw-narrow) + 2 * var(--gutter));
+}
+
+.container--wide {
+  max-width: 1320px;
+}
+
+.page {
+  min-height: 100dvh;
+  padding-block: var(--s-6) var(--s-16);
+}
+
+.page--center {
+  display: grid;
+  place-items: center;
+  padding-block: var(--s-10);
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.section--soft {
+  background: var(--c-bg-soft);
+}
+
+.section--surface {
+  background: var(--c-surface);
+}
+
+.section--brand {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.section__header {
+  margin-bottom: var(--s-8);
+  max-width: 720px;
+}
+
+.section__header > * + * {
+  margin-top: var(--s-3);
+}
+
+.section__header > .rule-gold {
+  margin-top: var(--s-2);
+}
+
+.stack > * + * {
+  margin-top: var(--stack, var(--s-4));
+}
+
+.stack-sm > * + * {
+  margin-top: var(--s-2);
+}
+
+.stack-lg > * + * {
+  margin-top: var(--s-6);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.cluster--sm {
+  gap: var(--s-2);
+}
+
+.cluster--center {
+  justify-content: center;
+}
+
+.cluster--between {
+  justify-content: space-between;
+}
+
+.cluster--end {
+  justify-content: flex-end;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.row--top {
+  align-items: flex-start;
+}
+
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.grid--2,
+.grid--3 {
+  grid-template-columns: 1fr;
+}
+
+.grid--auto {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.grid--stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.grid--pieces {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .grid--3,
+  .grid--pieces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid--stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+}
+
+/* Dos columnas en escritorio (p. ej., teléfono + panel del bot; lista + detalle). */
+.split {
+  display: grid;
+  gap: var(--s-6);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .split--even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split--aside {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+/* 5. Utilidades ------------------------------------------------------------ */
+.text-muted {
+  color: var(--c-text-muted);
+}
+
+.text-subtle {
+  color: var(--c-text-subtle);
+}
+
+.text-xs {
+  font-size: var(--fs-xs);
+}
+
+.text-sm {
+  font-size: var(--fs-sm);
+}
+
+.text-lg {
+  font-size: var(--fs-lg);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-primary {
+  color: var(--c-primary-text);
+}
+
+.text-accent {
+  color: var(--c-accent-text);
+}
+
+.text-danger {
+  color: var(--c-danger);
+}
+
+.text-success {
+  color: var(--c-success);
+}
+
+.fw-600 {
+  font-weight: 600;
+}
+
+.fw-700 {
+  font-weight: 700;
+}
+
+.fw-800 {
+  font-weight: 800;
+}
+
+/* Cifras alineables: Nunito Sans trae cifras tabulares por defecto (Fraunces no). Ver .num */
+.tabular {
+  font-family: var(--font-sans);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.mt-0 {
+  margin-top: 0 !important;
+}
+
+.mt-2 {
+  margin-top: var(--s-2);
+}
+
+.mt-4 {
+  margin-top: var(--s-4);
+}
+
+.mt-6 {
+  margin-top: var(--s-6);
+}
+
+.mb-4 {
+  margin-bottom: var(--s-4);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "Saltar al contenido" (WCAG 2.4.1): primer enlace de la página, fuera de la vista hasta que recibe el foco. */
+.skip-link {
+  position: fixed;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: var(--z-toast);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border: 1.5px solid var(--c-control-border);
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (max-width: 639px) {
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .only-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hide-desktop {
+    display: none !important;
+  }
+}
+
+/* 6. Componentes ----------------------------------------------------------- */
+
+/* Botones (§5.1): 1 · primario sólido pino (uno por pantalla visible) · 2 · secundario con contorno de control ·
+   3 · enlace. Píldora, sin sombra ni degradado. Alto: 48 (md) · 44 (sm) · 52 (lg). */
+.btn {
+  --btn-bg: var(--c-primary);
+  --btn-fg: var(--c-on-primary);
+  --btn-border: transparent;
+  --btn-hover: var(--c-primary-hover);
+  --btn-hover-border: var(--btn-border);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1.5px solid var(--btn-border);
+  border-radius: var(--r-full);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  line-height: 1.3;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    background-color var(--m-fast) var(--ease-standard),
+    border-color var(--m-fast) var(--ease-standard),
+    color var(--m-fast) var(--ease-standard),
+    transform var(--m-instant) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--btn-hover);
+    border-color: var(--btn-hover-border);
+  }
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Deshabilitado: aria-disabled (sigue enfocable). Borde punteado, texto sutil; nunca solo con opacidad. */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  --btn-bg: var(--c-surface-2);
+  --btn-fg: var(--c-text-subtle);
+  --btn-border: var(--c-control-border);
+  --btn-hover: var(--c-surface-2);
+  --btn-hover-border: var(--c-control-border);
+  border-style: dashed;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn--link[aria-disabled='true'] {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Cargando: conserva su ancho y su color; pulso de opacidad (1 s) solo mientras espera, máximo 5 s. */
+.btn.is-loading {
+  --btn-bg: var(--c-primary);
+  --btn-fg: var(--c-on-primary);
+  --btn-border: transparent;
+  --btn-hover: var(--c-primary);
+  border-style: solid;
+  cursor: progress;
+}
+
+.btn--secondary.is-loading,
+.btn--whatsapp.is-loading,
+.btn--accent.is-loading {
+  --btn-bg: var(--c-surface);
+  --btn-fg: var(--c-text);
+  --btn-border: var(--c-control-border);
+  --btn-hover: var(--c-surface);
+}
+
+.btn--primary {
+  box-shadow: none;
+}
+
+/* Nivel 2 */
+.btn--secondary,
+.btn--whatsapp,
+.btn--accent {
+  --btn-bg: var(--c-surface);
+  --btn-fg: var(--c-text);
+  --btn-border: var(--c-control-border);
+  --btn-hover: var(--c-surface);
+  --btn-hover-border: var(--c-primary);
+}
+
+/* El verde de WhatsApp solo pinta el ícono del botón de nivel 2 (y el botón del simulador). */
+.btn--secondary .icon--whatsapp,
+.btn--whatsapp .icon--whatsapp,
+.btn--ghost .icon--whatsapp,
+.fab-whatsapp .icon--whatsapp {
+  color: var(--c-wa);
+}
+
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--c-text);
+  --btn-hover: var(--c-neutral-soft);
+}
+
+.btn--danger {
+  --btn-bg: var(--c-danger-soft);
+  --btn-fg: var(--c-danger);
+  --btn-border: transparent;
+  --btn-hover: var(--c-danger);
+}
+
+@media (hover: hover) {
+  .btn--danger:hover {
+    --btn-fg: var(--c-on-accent);
+  }
+}
+
+/* Nivel 3: texto pino subrayado, con 44 px de área táctil */
+.btn--link {
+  --btn-bg: transparent;
+  --btn-fg: var(--c-primary-text);
+  --btn-hover: transparent;
+  min-height: var(--tap);
+  padding-inline: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+@media (hover: hover) {
+  .btn--link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.btn--sm {
+  min-height: var(--tap);
+  padding: 8px 16px;
+  font-size: var(--fs-sm);
+}
+
+.btn--lg {
+  min-height: 52px;
+  padding: 12px 24px;
+  font-size: var(--fs-md);
+}
+
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.btn--icon {
+  width: 48px;
+  min-width: 48px;
+  padding: 0;
+}
+
+.btn--icon.btn--sm {
+  width: var(--tap);
+  min-width: var(--tap);
+}
+
+.btn__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Texto largo: baja de línea en vez de cortarse con "…". Es el comportamiento por defecto en las pantallas
+   del paciente (landing, página de clínica y flujo), donde una etiqueta cortada confunde. */
+.btn--wrap,
+body[data-area='landing'] .btn {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.btn--wrap .btn__label,
+body[data-area='landing'] .btn__label {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.btn__spinner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .btn.is-loading .btn__spinner {
+    animation: m-pulse 1s ease-in-out 5 alternate;
+  }
+}
+
+/* Tarjetas */
+.card {
+  position: relative;
+  display: block;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+
+.card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card--flat {
+  box-shadow: none;
+  background: var(--c-surface-2);
+}
+
+.card--interactive {
+  cursor: pointer;
+  transition:
+    transform var(--m-fast) var(--ease-standard),
+    border-color var(--m-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .card--interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--c-primary);
+  }
+}
+
+.card--interactive:active {
+  transform: scale(0.98);
+}
+
+.card--brand {
+  background: var(--c-primary-softer);
+  border-color: color-mix(in srgb, var(--c-primary) 25%, var(--c-border));
+}
+
+.card--accent {
+  background: var(--c-accent-soft);
+  border-color: color-mix(in srgb, var(--c-accent) 25%, var(--c-border));
+}
+
+.card--warning {
+  background: var(--c-warning-soft);
+  border-color: color-mix(in srgb, var(--c-warning-solid) 35%, var(--c-border));
+}
+
+.card--danger {
+  background: var(--c-danger-soft);
+  border-color: color-mix(in srgb, var(--c-danger) 30%, var(--c-border));
+}
+
+.card--success {
+  background: var(--c-success-soft);
+  border-color: color-mix(in srgb, var(--c-success) 30%, var(--c-border));
+}
+
+.card--info {
+  background: var(--c-info-soft);
+  border-color: color-mix(in srgb, var(--c-info) 30%, var(--c-border));
+}
+
+.card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.card__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+  flex-shrink: 0;
+}
+
+.card__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.card__title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+}
+
+.card__subtitle {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.card__action {
+  flex-shrink: 0;
+}
+
+/* Métricas */
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  min-width: 0;
+}
+
+.stat__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: var(--c-neutral-soft);
+  color: var(--c-text-muted);
+  margin-bottom: var(--s-2);
+}
+
+.stat--brand .stat__icon {
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+}
+
+.stat--accent .stat__icon {
+  background: var(--c-accent-soft);
+  color: var(--c-accent-text);
+}
+
+/* Cifra que se compara: Nunito Sans 700 (Fraunces solo para una cifra suelta, ver .figure). */
+.stat__value {
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 1.3rem + 1vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat__label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.stat__note {
+  font-size: var(--fs-xs);
+  color: var(--c-text-subtle);
+}
+
+/* Badges */
+.badge {
+  --badge-bg: var(--c-neutral-soft);
+  --badge-fg: var(--c-neutral-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badge--sm {
+  min-height: 22px;
+  padding: 2px 8px;
+  font-size: var(--fs-xs);
+}
+
+.badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge--brand {
+  --badge-bg: var(--c-primary-soft);
+  --badge-fg: var(--c-primary-text);
+}
+
+.badge--accent {
+  --badge-bg: var(--c-accent-soft);
+  --badge-fg: var(--c-accent-text);
+}
+
+.badge--success {
+  --badge-bg: var(--c-success-soft);
+  --badge-fg: var(--c-success);
+}
+
+.badge--warning {
+  --badge-bg: var(--c-warning-soft);
+  --badge-fg: var(--c-warning);
+}
+
+.badge--danger {
+  --badge-bg: var(--c-danger-soft);
+  --badge-fg: var(--c-danger);
+}
+
+.badge--info {
+  --badge-bg: var(--c-info-soft);
+  --badge-fg: var(--c-info);
+}
+
+.badge--outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--c-control-border);
+}
+
+/* Anillo de score */
+.score-ring {
+  --ring: var(--c-text-subtle);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--size, 44px);
+  height: var(--size, 44px);
+  flex-shrink: 0;
+}
+
+.score-ring svg {
+  transform: rotate(-90deg);
+}
+
+.score-ring__track {
+  fill: none;
+  stroke: var(--c-neutral-soft);
+  stroke-width: 4;
+}
+
+.score-ring__value {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.score-ring__label {
+  position: absolute;
+  font-weight: 700;
+  font-size: calc(var(--size, 44px) * 0.32);
+}
+
+.score-ring--prioridad {
+  --ring: var(--c-accent);
+}
+
+.score-ring--estandar {
+  --ring: var(--c-primary);
+}
+
+/* Formularios: borde de control de 1.5 px (3:1, WCAG 1.4.11); foco = borde pino + anillo con separación. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field__label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.field__req {
+  color: var(--c-danger);
+}
+
+.field__optional {
+  font-weight: 400;
+  color: var(--c-text-subtle);
+}
+
+.field__hint {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.field__error {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-danger);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border: 1.5px solid var(--c-control-border);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: var(--fs-md);
+  transition: border-color var(--m-fast) var(--ease-standard);
+}
+
+/* Área del paciente: campos de 52 px (§5.13). */
+body[data-area='landing'] .input,
+body[data-area='landing'] .select {
+  min-height: 52px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--c-text-subtle);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--c-primary);
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.field--error .input,
+.field--error .select,
+.field--error .textarea,
+.input[aria-invalid='true'],
+.select[aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: var(--c-danger);
+}
+
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  border-style: dashed;
+  background: var(--c-surface-2);
+  color: var(--c-text-subtle);
+  cursor: not-allowed;
+}
+
+.select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 52%,
+    calc(100% - 14px) 52%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.number-stepper__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.number-stepper__input {
+  width: 96px;
+  text-align: center;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  -moz-appearance: textfield;
+}
+
+.number-stepper__input::-webkit-outer-spin-button,
+.number-stepper__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.number-stepper__unit {
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+/* Toggle (switch): la pista apagada usa el borde de control (se distingue del fondo, 1.4.11). */
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.toggle__switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--c-control-border);
+  transition: background-color var(--m-fast) var(--ease-standard);
+}
+
+.toggle__switch::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--m-base) var(--ease-standard);
+}
+
+.toggle__switch[aria-checked='true'] {
+  background: var(--c-primary);
+}
+
+.toggle__switch[aria-checked='true'] .toggle__thumb {
+  transform: translateX(20px);
+}
+
+.toggle__text {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.toggle__label {
+  font-weight: 700;
+}
+
+.toggle__hint {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+/* Deshabilitado: el texto sigue legible (nunca solo con opacidad baja); la pista va punteada. */
+.toggle.is-disabled .toggle__switch {
+  background: var(--c-surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--c-control-border);
+  cursor: not-allowed;
+}
+
+.toggle.is-disabled .toggle__switch[aria-checked='true'] {
+  background: var(--c-primary-soft);
+}
+
+.toggle.is-disabled .toggle__label {
+  color: var(--c-text-muted);
+}
+
+/* Checkbox (consentimientos): casilla nativa en pino, sin premarcar. */
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.checkbox:has(.checkbox__input:checked) {
+  border-color: var(--c-primary);
+  background: var(--c-primary-softer);
+}
+
+.checkbox__input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--c-primary);
+  cursor: pointer;
+}
+
+.checkbox__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.checkbox__label {
+  font-weight: 700;
+}
+
+.checkbox__hint {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Chips (filtros) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--c-control-border);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color var(--m-fast) var(--ease-standard),
+    border-color var(--m-fast) var(--ease-standard),
+    color var(--m-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--c-primary);
+  }
+}
+
+.chip--selected {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.chip__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.chip-scroll {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.chip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Opciones grandes (una pregunta por pantalla) — §3.4. La selección es una capa ::before con borde pino de 2 px y
+   fondo pino muy suave que solo cambia de opacidad (cero reflujo). La palomita siempre está; CSS la muestra. */
+.choice-group {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.choice-group--grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+}
+
+.choice-group--chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.choice {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--tap-lg);
+  padding: 14px 16px;
+  border: 1.5px solid var(--c-control-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: 700 var(--fs-md) / 1.3 var(--font-sans);
+  text-align: left;
+  transition: border-color var(--m-fast) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choice::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border: 2px solid var(--c-primary);
+  border-radius: inherit;
+  background: var(--c-primary-softer);
+  opacity: 0;
+  transition: opacity var(--m-fast) var(--ease-standard);
+}
+
+.choice[aria-checked='true']::before,
+.choice--selected::before {
+  opacity: 1;
+}
+
+.choice:active {
+  transform: scale(0.98);
+  transition: transform var(--m-instant) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .choice:hover {
+    border-color: var(--c-primary);
+  }
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.choice[aria-disabled='true'] {
+  border-style: dashed;
+  color: var(--c-text-subtle);
+  background: var(--c-surface-2);
+  cursor: not-allowed;
+}
+
+.choice[aria-disabled='true']:active {
+  transform: none;
+}
+
+.choice-group--chips .choice {
+  width: auto;
+  min-height: var(--tap);
+  padding: 8px 14px;
+  border-radius: var(--r-full);
+}
+
+.choice-group--grid .choice {
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 96px;
+}
+
+.choice__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--c-primary-text);
+}
+
+.choice__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice__label {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.choice__hint {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--c-text-muted);
+  line-height: 1.4;
+}
+
+.choice__mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--c-control-border);
+  background: var(--c-surface);
+  color: var(--c-on-primary);
+  transition:
+    background-color var(--m-fast) var(--ease-standard),
+    border-color var(--m-fast) var(--ease-standard);
+}
+
+.choice__mark--radio {
+  border-radius: 50%;
+}
+
+.choice__mark--box {
+  border-radius: 7px;
+}
+
+.choice[aria-checked='true'] .choice__mark,
+.choice--selected .choice__mark {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+}
+
+.choice__check {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity var(--m-fast) var(--ease-settle),
+    transform var(--m-fast) var(--ease-settle);
+}
+
+.choice[aria-checked='true'] .choice__check,
+.choice--selected .choice__check {
+  opacity: 1;
+  transform: none;
+}
+
+.choice-group--grid .choice__mark,
+.choice-group--chips .choice__mark {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice:active {
+    transform: none;
+  }
+
+  .choice::before,
+  .choice__check {
+    transition: none;
+  }
+}
+
+/* Control segmentado (§5.7): 44 px; el activo en pino suave con borde pino. */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  border: 1.5px solid var(--c-control-border);
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.segmented__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--c-text-muted);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  transition:
+    background-color var(--m-fast) var(--ease-standard),
+    color var(--m-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .segmented__item:hover {
+    color: var(--c-text);
+  }
+}
+
+.segmented__item.is-active {
+  background: var(--c-primary-softer);
+  color: var(--c-primary-text);
+  box-shadow: inset 0 0 0 2px var(--c-primary);
+}
+
+.segmented--sm .segmented__item {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+
+/* Progreso: la barra se llena con transform: scaleX (nunca width). */
+.progress__meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-muted);
+}
+
+.progress__track {
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--c-border-strong);
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-primary);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform var(--m-progress) var(--ease-standard);
+}
+
+.progress--accent .progress__bar {
+  background: var(--c-accent);
+}
+
+.progress--success .progress__bar {
+  background: var(--c-success);
+}
+
+.stepper {
+  display: flex;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.stepper__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-subtle);
+}
+
+.stepper__item + .stepper__item::before {
+  content: '';
+  flex: 0 0 12px;
+  height: 2px;
+  background: var(--c-border-strong);
+  border-radius: 2px;
+}
+
+.stepper__dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--c-neutral-soft);
+  font-size: var(--fs-xs);
+}
+
+.stepper__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepper__item.is-current {
+  color: var(--c-text);
+}
+
+.stepper__item.is-current .stepper__dot {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.stepper__item.is-done .stepper__dot {
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+}
+
+.stepper--compact .stepper__item:not(.is-current) .stepper__label {
+  display: none;
+}
+
+/* Pestañas */
+.tabs {
+  display: flex;
+  gap: var(--s-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs--underline {
+  border-bottom: 1px solid var(--c-border);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-muted);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.tabs--underline .tab {
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tabs--underline .tab.is-active {
+  color: var(--c-primary-text);
+  border-bottom-color: var(--c-primary);
+}
+
+.tabs--pills .tab {
+  border-radius: var(--r-full);
+}
+
+.tabs--pills .tab.is-active {
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+}
+
+.tab__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--c-neutral-soft);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+/* Modal y hoja: superficie opaca. La hoja entra en 280 ms; el fondo, 200 ms. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-4);
+  background: var(--c-overlay);
+}
+
+.modal,
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  background: var(--c-surface);
+  color: var(--c-text);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+}
+
+.overlay--sheet {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.modal--sm {
+  max-width: 420px;
+}
+
+.modal--md {
+  max-width: 560px;
+}
+
+.modal--lg {
+  max-width: 820px;
+}
+
+.sheet {
+  max-height: 88dvh;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  border-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sheet__grabber {
+  width: 40px;
+  height: 5px;
+  margin: 10px auto 0;
+  border-radius: var(--r-full);
+  background: var(--c-border-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .overlay {
+    animation: fade-in var(--m-base) var(--ease-out);
+  }
+
+  html:not([data-motion='reduced']) .modal {
+    animation: pop-in var(--m-step-in) var(--ease-out);
+  }
+
+  html:not([data-motion='reduced']) .sheet {
+    animation: slide-up var(--m-step-in) var(--ease-out);
+  }
+}
+
+@media (min-width: 640px) {
+  .overlay--sheet {
+    align-items: center;
+    padding: var(--s-4);
+  }
+
+  .sheet {
+    border-radius: var(--r-lg);
+    border-bottom: 1px solid var(--c-border);
+    max-width: 560px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='reduced']) .sheet {
+      animation: pop-in var(--m-step-in) var(--ease-out);
+    }
+  }
+
+  .sheet__grabber {
+    display: none;
+  }
+}
+
+.modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) 0 var(--s-5);
+}
+
+.modal__title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  padding-top: 8px;
+}
+
+.modal__description {
+  margin-top: 4px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.modal__body {
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  overflow-y: auto;
+}
+
+.modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-5) var(--s-5);
+  border-top: 1px solid var(--c-border);
+}
+
+/* Estado vacío */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-10) var(--s-6);
+  text-align: center;
+  border: 1.5px dashed var(--c-border-strong);
+  border-radius: var(--r-lg);
+  background: var(--c-surface-2);
+}
+
+.empty--compact {
+  padding: var(--s-6) var(--s-4);
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--s-2);
+  border-radius: 50%;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-text);
+}
+
+.empty--compact .empty__icon {
+  width: 44px;
+  height: 44px;
+}
+
+.empty__title {
+  font-weight: 700;
+  font-size: var(--fs-lg);
+}
+
+.empty__text {
+  max-width: 46ch;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.empty__action {
+  margin-top: var(--s-3);
+}
+
+/* Avatar de personas: color plano de los tokens (sin degradados). */
+.avatar {
+  --avatar-size: 40px;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  overflow: hidden;
+  background: var(--c-neutral-soft);
+  color: var(--c-neutral-text);
+  font-weight: 700;
+  font-size: calc(var(--avatar-size) * 0.38);
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.avatar--brand {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.avatar--accent {
+  background: var(--c-accent-soft);
+  color: var(--c-accent-text);
+}
+
+.avatar--neutral {
+  background: var(--c-neutral-soft);
+  color: var(--c-neutral-text);
+}
+
+.avatar--wa {
+  background: var(--wa-header);
+  color: var(--wa-header-text);
+}
+
+.avatar--ring {
+  box-shadow: 0 0 0 3px var(--c-surface);
+}
+
+.avatar__initials {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+/* Avisos (toasts): superficie invertida con los mismos tokens (claro y oscuro automáticos). */
+.toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: min(420px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 10px 8px 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--c-text);
+  color: var(--c-bg);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .toast {
+    animation: toast-in var(--m-base) var(--ease-out);
+  }
+}
+
+.toast > .icon {
+  color: currentColor;
+}
+
+.toast__message {
+  flex: 1;
+}
+
+.toast__action,
+.toast__close {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+
+.toast__action {
+  text-decoration: underline;
+}
+
+.toast :focus-visible {
+  outline-color: currentColor;
+}
+
+/* Píldora "Demo" (solo prototipo): superficie opaca con borde, sin desenfoque. */
+.demo-pill {
+  position: fixed;
+  z-index: var(--z-demo);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-strong);
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+@media (hover: hover) {
+  .demo-pill:hover {
+    color: var(--c-primary-text);
+  }
+}
+
+.demo-pill--bottom-left {
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+.demo-pill--top-right {
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+}
+
+.demo-pill--top-left {
+  left: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+}
+
+/* Carga inicial: el arco de la marca con un pulso de opacidad (máximo 5 s), sin giro. */
+.boot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: 60dvh;
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+.boot__mark {
+  width: 32px;
+  height: 36px;
+  border-radius: var(--r-arch);
+  background: var(--c-primary-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .boot__mark {
+    animation: m-pulse 1s ease-in-out 5 alternate;
+  }
+}
+
+/* Marca: arco pino con "JI" (§5.2). 32 px en la barra, 40 en la firma, 192 en el perfil de WhatsApp. */
+.brand-arch {
+  --arch: 32px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--arch);
+  height: calc(var(--arch) * 1.125);
+  padding-top: calc(var(--arch) * 0.14);
+  border-radius: var(--r-arch);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--arch) * 0.42);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.brand-arch--32 {
+  --arch: 32px;
+}
+
+.brand-arch--40 {
+  --arch: 40px;
+}
+
+.brand-arch--192 {
+  --arch: 192px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  color: var(--c-text);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brand-mark__logo {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.brand-mark__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.brand-mark__text strong {
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.brand-mark__text small {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+/* Ficha de renglones etiqueta–valor (§5.4). Nunca se anima. */
+.ficha {
+  margin: 0;
+  border-top: 1px solid var(--c-border);
+}
+
+.ficha__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-4);
+  min-height: 48px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.ficha__row--late {
+  min-height: 44px;
+}
+
+.ficha__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font: 400 var(--fs-sm) / 1.4 var(--font-sans);
+  color: var(--c-text-muted);
+}
+
+.ficha__icon {
+  align-self: center;
+  color: var(--c-primary-text);
+}
+
+.ficha__value {
+  margin: 0;
+  font: 700 var(--fs-md) / 1.4 var(--font-sans);
+  color: var(--c-text);
+  text-align: right;
+}
+
+.ficha__action {
+  margin-left: var(--s-2);
+}
+
+/* Ficha con título (Ficha title=…): el envoltorio no desborda su columna en rejillas y flex. */
+.ficha-block {
+  min-width: 0;
+}
+
+.ficha__title {
+  margin-bottom: var(--s-2);
+  font-weight: 700;
+}
+
+@media (max-width: 359px) {
+  .ficha__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ficha__value {
+    text-align: left;
+  }
+}
+
+/* Chips de estado del dato (§5.4): pegados al valor, nunca en letra chica aparte. */
+.chip-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  font: 700 var(--fs-xs) / 1.3 var(--font-sans);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.chip-state--ejemplo {
+  background: var(--c-example-bg);
+  color: var(--c-example-text);
+  border: 1px solid var(--c-example-border);
+}
+
+.chip-state--por-confirmar {
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+  border: 1px dashed var(--c-control-border);
+}
+
+.chip-state--confirmado {
+  padding-inline: 0;
+  color: var(--c-primary-text);
+}
+
+/* Marcador de foto "papel de cal" (§5.5): retícula de 1 px y luz diagonal estática. Proporción fija (cero CLS). */
+.ph {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background-color: var(--c-ph-bg);
+  background-image:
+    var(--hero-light),
+    repeating-linear-gradient(0deg, var(--c-ph-line) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, var(--c-ph-line) 0 1px, transparent 1px 24px);
+  color: var(--c-ph-ink);
+}
+
+.ph--portrait {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-arch);
+}
+
+.ph--place {
+  aspect-ratio: 3 / 2;
+}
+
+.ph--square {
+  aspect-ratio: 1 / 1;
+}
+
+.ph--photo {
+  background-image: none;
+}
+
+.ph__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .ph__img {
+    animation: m-fade 320ms var(--ease-out) both;
+  }
+}
+
+.ph__mono {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 12vw, 4.5rem);
+  color: var(--c-ph-ink);
+  opacity: 0.55;
+}
+
+.ph__caption {
+  position: absolute;
+  left: var(--s-3);
+  bottom: var(--s-3);
+  max-width: calc(100% - 2 * var(--s-3));
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ph__shot {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  border: 1px dashed var(--c-control-border);
+  background: var(--c-surface);
+  color: var(--c-text-muted);
+  font: 700 var(--fs-xs) / 1.3 var(--font-sans);
+}
+
+.ph-figure {
+  margin: 0;
+}
+
+.ph__sign {
+  margin-top: var(--s-3);
+}
+
+/* 7. Patrones -------------------------------------------------------------- */
+
+/* Lista de filas (bandeja, agenda) */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s-3) var(--s-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.list-item + .list-item,
+.list > li + li {
+  border-top: 1px solid var(--c-border);
+}
+
+@media (hover: hover) {
+  a.list-item:hover,
+  button.list-item:hover {
+    background: var(--c-surface-2);
+  }
+}
+
+.list-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Título y detalle van en su propio renglón aunque sean <span> (las listas de la configuración los usan dentro de un
+   <a>): en línea, .truncate no corta y el texto de la plantilla ensanchaba la fila hasta 1,700 px. */
+.list-item__title {
+  display: block;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.list-item__meta {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+/* Pares clave-valor */
+.kv {
+  display: grid;
+  grid-template-columns: minmax(110px, 38%) 1fr;
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.kv dt {
+  color: var(--c-text-muted);
+  font-weight: 400;
+}
+
+.kv dd {
+  margin: 0;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Línea de tiempo */
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--c-border);
+}
+
+.timeline__item {
+  position: relative;
+  padding-bottom: var(--s-4);
+  font-size: var(--fs-sm);
+}
+
+.timeline__item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c-surface);
+  border: 2.5px solid var(--c-primary);
+}
+
+.timeline__time {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--c-text-subtle);
+  font-weight: 700;
+}
+
+/* Traza de ruta (monoespaciada suave) */
+.trace {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface-sunken);
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  list-style: none;
+}
+
+.trace__ok {
+  color: var(--c-success);
+  font-weight: 700;
+}
+
+.trace__no {
+  color: var(--c-text-subtle);
+}
+
+.trace__mod {
+  color: var(--c-accent-text);
+  font-weight: 700;
+}
+
+/* Tabla simple con scroll horizontal propio */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--c-border);
+  white-space: nowrap;
+}
+
+.table th {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-muted);
+  background: var(--c-surface-2);
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Aviso destacado */
+.callout {
+  --callout-bg: var(--c-info-soft);
+  --callout-fg: var(--c-info);
+  display: flex;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--callout-bg);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.callout > .icon {
+  color: var(--callout-fg);
+  margin-top: 2px;
+}
+
+/* Sin ícono, los bloques sueltos del aviso (título, texto, casilla, acciones) se apilan: en renglón se partían en
+   columnas de 60 a 150 px a 375 px (Precios, Reglas, Anticipos). */
+.callout:not(:has(> .icon)) {
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.callout__title {
+  font-weight: 700;
+  color: var(--callout-fg);
+}
+
+.callout--brand {
+  --callout-bg: var(--c-primary-softer);
+  --callout-fg: var(--c-primary-text);
+}
+
+.callout--accent {
+  --callout-bg: var(--c-accent-soft);
+  --callout-fg: var(--c-accent-text);
+}
+
+.callout--warning {
+  --callout-bg: var(--c-warning-soft);
+  --callout-fg: var(--c-warning);
+}
+
+.callout--danger {
+  --callout-bg: var(--c-danger-soft);
+  --callout-fg: var(--c-danger);
+}
+
+.callout--success {
+  --callout-bg: var(--c-success-soft);
+  --callout-fg: var(--c-success);
+}
+
+/* Lista de verificación (checklist de señales, perfil 8/8) */
+.checklist {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist__item {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  font-size: var(--fs-sm);
+}
+
+.checklist__mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--c-neutral-soft);
+  color: var(--c-text-subtle);
+}
+
+.checklist__item.is-ok .checklist__mark {
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+/* Esqueleto de carga: pulso de opacidad (1 s) solo mientras espera, máximo 5 s (sin "shimmer"). */
+.skeleton {
+  border-radius: var(--r-sm);
+  background: var(--c-neutral-soft);
+  min-height: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .skeleton {
+    animation: m-pulse 1s ease-in-out 5 alternate;
+  }
+}
+
+/* Precio: una cifra suelta (Fraunces). Las cifras que se comparan van en .num. */
+.price {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-figure);
+  line-height: 1.1;
+}
+
+.price__note {
+  font-size: var(--fs-sm);
+  color: var(--c-text-subtle);
+}
+
+/* Horarios (slots) — §5.14: borde de control; elegido = capa de selección pino (igual que .choice). */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: var(--s-2);
+}
+
+.slot {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--c-control-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+  text-align: left;
+  transition: border-color var(--m-fast) var(--ease-standard);
+}
+
+.slot::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border: 2px solid var(--c-primary);
+  border-radius: inherit;
+  background: var(--c-primary-softer);
+  opacity: 0;
+  transition: opacity var(--m-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .slot:hover {
+    border-color: var(--c-primary);
+  }
+}
+
+.slot.is-selected::before,
+.slot[aria-pressed='true']::before,
+.slot[aria-checked='true']::before {
+  opacity: 1;
+}
+
+.slot__day {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-muted);
+}
+
+.slot__time {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* 8. Shells ---------------------------------------------------------------- */
+
+/* Barra superior (landing, app): 56 px, superficie opaca con borde; al desplazar, .is-scrolled suma sombra
+   (cambio de clase, sin animar la sombra). Sin backdrop-filter. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.topbar.is-scrolled {
+  box-shadow: var(--shadow-md);
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--topbar-h);
+}
+
+/* Barra inferior fija con CTA (móvil): superficie opaca, sombra de barra. Con .m-bar entra y sale (§5.12). */
+.sticky-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: calc(var(--bar-h) + env(safe-area-inset-bottom));
+  padding: var(--s-2) var(--gutter) calc(var(--s-2) + env(safe-area-inset-bottom));
+  background: var(--c-surface);
+  box-shadow: var(--shadow-bar);
+}
+
+.sticky-cta > .btn {
+  flex: 1;
+}
+
+.sticky-cta > .btn--icon {
+  flex: none;
+}
+
+@media (min-width: 1024px) {
+  .sticky-cta--mobile-only {
+    display: none;
+  }
+}
+
+/* Botón flotante de WhatsApp (escritorio): nivel 2 con el ícono verde. */
+.fab-whatsapp {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: var(--z-fab);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 52px;
+  padding: 0 20px 0 16px;
+  border: 1.5px solid var(--c-control-border);
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--m-fast) var(--ease-standard);
+}
+
+.fab-whatsapp > .icon {
+  color: var(--c-wa);
+}
+
+@media (hover: hover) {
+  .fab-whatsapp:hover {
+    border-color: var(--c-primary);
+  }
+}
+
+/* App del doctor: barra lateral en escritorio, navegación inferior en móvil */
+.app-shell {
+  min-height: 100dvh;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+
+.app-main {
+  padding-block: var(--s-4) var(--s-10);
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-bar);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-border);
+}
+
+.bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 2px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  position: relative;
+}
+
+.bottom-nav__item.is-active {
+  color: var(--c-primary-text);
+}
+
+.bottom-nav__item.is-active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 32px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--c-primary);
+}
+
+.bottom-nav__badge {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.side-nav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .side-nav {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    height: 100dvh;
+    padding: var(--s-5) var(--s-3);
+    background: var(--c-surface);
+    border-right: 1px solid var(--c-border);
+    overflow-y: auto;
+  }
+
+  .side-nav__item {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    padding: 8px 12px;
+    border-radius: var(--r-sm);
+    color: var(--c-text-muted);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .side-nav__item:hover {
+    background: var(--c-surface-2);
+    color: var(--c-text);
+  }
+
+  .side-nav__item.is-active {
+    background: var(--c-primary-soft);
+    color: var(--c-primary-text);
+  }
+}
+
+/* 9 y 10. (Retirados) El teléfono de WhatsApp vive en src/ui/whatsapp.css (lo cargan #/bot y #/app) y la portada
+   de la demo en src/demo/demo.css. --------------------------------------------------------------------------------- */
+
+/* 11. Movimiento — DISENO.md §3 ---------------------------------------------- */
+/* Solo transform y opacity (excepción documentada: el trazo de la palomita de confirmación, stroke-dashoffset).
+   Estático por defecto: lo que oculta contenido solo existe bajo html.js-motion y sin preferencia de movimiento reducido.
+   Nunca se animan precios, fechas, cédulas, cupos ni textos legales. */
+
+/* Revelado (Reveal): una sola vez, al entrar en vista */
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion .m-reveal:not(.is-in) {
+    opacity: 0;
+    transform: translateY(var(--m-rise));
+  }
+
+  html.js-motion .m-reveal--fade:not(.is-in),
+  html.js-motion[data-motion='lite'] .m-reveal:not(.is-in) {
+    transform: none;
+  }
+
+  html.js-motion .m-reveal.is-in {
+    transition:
+      opacity var(--m-enter) var(--ease-out),
+      transform var(--m-enter) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--m-stagger));
+  }
+
+  html.js-motion[data-motion='lite'] .m-reveal.is-in {
+    transition: opacity 200ms linear;
+    transition-delay: 0ms;
+  }
+
+  html.js-motion .m-reveal.is-instant {
+    transition: none;
+  }
+}
+
+/* El hilo de lectura (2 px, barro al 70 %): solo con animation-timeline y movimiento completo */
+.m-thread {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    html[data-motion='full'] .m-thread {
+      display: block;
+      position: fixed;
+      inset: var(--topbar-h) 0 auto 0;
+      height: 2px;
+      z-index: var(--z-thread);
+      pointer-events: none;
+      background: var(--c-accent);
+      opacity: 0.7;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      animation: m-grow-x auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* El hilo de la primera cita y la ruta: completo por defecto; se traza con el scroll solo como mejora */
+.m-path {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--c-accent);
+  opacity: 0.7;
+  transform-origin: 50% 0;
+}
+
+.m-path--x {
+  width: 100%;
+  height: 2px;
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-motion='full'] .m-path {
+      animation: m-grow-y auto linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 55%;
+    }
+
+    html[data-motion='full'] .m-path--x {
+      animation-name: m-grow-x;
+    }
+  }
+}
+
+/* Datos que llegan después del primer pintado (tira de fechas del hero): aparecen en su espacio reservado */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .m-late {
+    animation: m-fade 240ms var(--ease-out) both;
+  }
+
+  html:not([data-motion='reduced']) .m-swap {
+    animation: m-swap 150ms linear both;
+  }
+}
+
+/* Pregunta del flujo: solo entrada (sin animación de salida) */
+.m-step {
+  --m-from: var(--m-shift);
+}
+
+.m-step[data-dir='back'] {
+  --m-from: calc(-1 * var(--m-shift));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] .m-step:not([data-dir='none']) {
+    animation: m-step-in var(--m-step-in) var(--ease-out) both;
+  }
+
+  html[data-motion='lite'] .m-step:not([data-dir='none']) {
+    animation: m-fade 160ms linear both;
+  }
+}
+
+/* Progreso real por fases (ProgressRule): tramos con scaleX y palomita al cerrar cada fase */
+.m-rule {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), 1fr);
+  gap: 4px;
+}
+
+.m-rule__seg {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c-border-strong);
+}
+
+.m-rule__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--c-primary);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform var(--m-progress) var(--ease-standard);
+}
+
+.m-rule__tick {
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity var(--m-base) var(--ease-settle),
+    transform var(--m-base) var(--ease-settle);
+}
+
+.m-rule__seg.is-done .m-rule__tick {
+  opacity: 1;
+  transform: none;
+}
+
+/* Barra fija móvil: entra con translateY; fuera de vista también sale del orden de tabulación */
+.m-bar {
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform var(--m-base) var(--ease-in),
+    visibility 0s linear var(--m-base);
+}
+
+.m-bar.is-shown {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--m-base) var(--ease-out),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-bar,
+  .m-bar.is-shown {
+    transform: none;
+  }
+
+  .m-bar {
+    opacity: 0;
+    transition:
+      opacity 120ms linear,
+      visibility 0s linear 120ms;
+  }
+
+  .m-bar.is-shown {
+    opacity: 1;
+    transition:
+      opacity 120ms linear,
+      visibility 0s;
+  }
+}
+
+html[data-motion='reduced'] .m-bar {
+  transform: none;
+}
+
+/* Pico de confirmación (560 ms, una vez): círculo 0-200 ms, palomita 0-400 ms, subrayado 240-560 ms */
+.m-confirm {
+  display: block;
+  flex-shrink: 0;
+}
+
+.m-confirm__disc {
+  fill: var(--c-primary-soft);
+}
+
+.m-confirm__check {
+  fill: none;
+  stroke: var(--c-primary-text);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+
+.m-underline {
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin-top: var(--s-2);
+  background: var(--c-accent);
+  opacity: 0.7;
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .m-confirm--play .m-confirm__disc {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: m-pop 200ms var(--ease-settle) both;
+  }
+
+  html:not([data-motion='reduced']) .m-confirm--play .m-confirm__check {
+    animation: m-draw var(--m-draw) var(--ease-standard) both;
+  }
+
+  html:not([data-motion='reduced']) .m-underline--play {
+    animation: m-grow-x 320ms var(--ease-settle) 240ms both;
+  }
+}
+
+/* Compatibilidad: .animate-in (sin uso en los módulos) entra con opacidad, solo con movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .animate-in {
+    animation: m-fade var(--m-enter) var(--ease-out) both;
+  }
+}
+
+@keyframes m-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes m-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes m-swap {
+  from {
+    opacity: 0.6;
+  }
+}
+
+@keyframes m-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--m-from));
+  }
+}
+
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes m-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* Pulso de opacidad para "cargando" (1 s por ciclo; quien lo usa lo limita a 5 ciclos) */
+@keyframes m-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Entradas de piezas compartidas (avisos, modal, hoja); fade-in y slide-up también los usa ui/whatsapp.css */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Red de seguridad: con movimiento reducido del sistema, todo cambia al instante. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Espejo exacto para el interruptor "Reducir animaciones" (html[data-motion='reduced']): ni pulsos de "cargando"
+   ni transiciones que se hayan escapado de las reglas de cada componente (§3.1, QA de Motion en §8). */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Al imprimir o guardar en PDF: todo visible (los bloques que aún no se revelaban saldrían en blanco) y sin las
+   piezas fijas de pantalla (hilo, barra inferior, botón flotante, enlace de salto). */
+@media print {
+  html.js-motion .m-reveal,
+  html.js-motion .m-reveal:not(.is-in) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .m-thread,
+  .m-bar,
+  .fab-whatsapp,
+  .skip-link {
+    display: none !important;
+  }
+}
+
+/* Pantallas táctiles: objetivos de al menos 44 px, también en controles compactos. */
+@media (pointer: coarse) {
+  .segmented__item,
+  .segmented--sm .segmented__item,
+  .chip,
+  .demo-pill,
+  .brand-mark {
+    min-height: 44px;
+  }
+}
