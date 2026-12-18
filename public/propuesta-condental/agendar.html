@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendar valoración · Condental</title>
+<meta name="claude:search" content="Formulario para agendar una valoración dental, una pregunta por pantalla. La persona elige qué quiere resolver, responde dos preguntas según su caso, escoge día y horario, deja nombre y WhatsApp y recibe un resumen listo para enviar por WhatsApp. Diseño blanco con panel de foto oscuro, tipografía serif editorial y una línea de progreso con letras que se encienden.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --negro:#0b0b0d; --carbon:#141418; --blanco:#fff; --tinta:#0f1012;
+  --gris:#5f646b; --apagado:#c3c6cc; --plata:#a3a8b0; --menta:#8fdcc8; --menta-o:#1d7563;
+  --hilo-c:rgba(15,16,18,.14);
+  --serif:"Instrument Serif", "Times New Roman", serif;
+  --sans:"Urbanist", "Helvetica Neue", Arial, sans-serif;
+  --suave:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--blanco);color:var(--tinta);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1{margin:0;font:400 clamp(46px,5.6vw,88px)/.94 var(--serif);letter-spacing:-.015em}
+h1:focus{outline:none}
+p{margin:0}
+:focus-visible{outline:2px solid var(--menta-o);outline-offset:3px}
+button{font:inherit;color:inherit}
+
+.app{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){.app{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+
+/* panel de foto */
+.panel{display:none;position:sticky;top:0;height:100vh;height:100svh;background:var(--carbon);color:var(--blanco);overflow:hidden}
+@media (min-width:960px){.panel{display:block}}
+.panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;opacity:0;transform:scale(1.04);transition:opacity .7s ease,transform 1.6s var(--suave)}
+.panel img.ver{opacity:1;transform:none}
+.panel::after{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(transparent,rgba(11,11,13,.9))}
+.panel-txt{position:absolute;left:clamp(28px,3vw,48px);right:clamp(28px,3vw,48px);bottom:clamp(28px,4vh,48px);z-index:2;display:grid;gap:8px;transition:opacity .4s}
+.panel-txt.cambia{opacity:0}
+.panel-txt .esp{color:var(--menta);font-weight:600;font-size:15px}
+.panel-txt .doc{font:400 clamp(36px,3.4vw,54px)/.98 var(--serif)}
+
+/* línea Condental */
+.linea{display:flex;justify-content:space-between;align-items:center;position:relative;font:600 11px/1 var(--sans);color:var(--plata)}
+.linea::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:currentColor;opacity:.4}
+.linea span{position:relative;padding:0 .9em}
+.linea span:first-child{padding-left:0}.linea span:last-child{padding-right:0}
+
+/* flujo */
+.flujo{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:0 max(5vw,16px)}
+@media (min-width:960px){.flujo{padding:0 clamp(40px,6vw,104px)}}
+.top{display:flex;justify-content:space-between;align-items:center;height:76px;gap:16px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 20px/1 var(--sans);letter-spacing:-.01em}
+.marca svg{width:26px;height:30px}
+.atras{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--hilo-c);background:none;cursor:pointer;font-weight:600;font-size:15px;transition:border-color .3s,background .3s,color .3s}
+.atras:hover{background:var(--tinta);border-color:var(--tinta);color:var(--blanco)}
+.atras[hidden]{display:none}
+
+.progreso{position:relative;color:var(--apagado)}
+.progreso::after{content:"";position:absolute;left:0;top:50%;height:1px;width:var(--p,0%);background:var(--menta-o);transition:width .6s var(--suave)}
+.progreso span{z-index:1;background:var(--blanco);transition:color .4s}
+.progreso span.on{color:var(--menta-o)}
+.contador{display:flex;justify-content:space-between;margin-top:12px;color:var(--gris);font-size:14px;font-variant-numeric:tabular-nums}
+
+/* quién te atiende, en celular */
+.quien{display:flex;align-items:center;gap:12px;margin-top:22px}
+.quien[hidden]{display:none}
+.quien img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 18%;background:var(--carbon)}
+.quien span{display:grid;line-height:1.25}
+.quien b{font:400 21px/1.1 var(--serif)}
+.quien small{color:var(--menta-o);font-weight:600;font-size:13px}
+@media (min-width:960px){.quien{display:none}}
+
+.paso{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(36px,7vh,88px) 0 48px;max-width:720px;width:100%}
+.paso .sub{color:var(--gris);margin-top:18px;max-width:32em;font-size:18px}
+@media (prefers-reduced-motion:no-preference){
+  .paso.entra > *{animation:sube .7s var(--suave) both}
+  .paso.entra > :nth-child(2){animation-delay:.06s}
+  .paso.entra > :nth-child(3){animation-delay:.12s}
+  .paso.entra > :nth-child(4){animation-delay:.18s}
+  .paso.entra .op{animation:sube .6s var(--suave) both}
+  .paso.entra .op:nth-child(1){animation-delay:.12s}.paso.entra .op:nth-child(2){animation-delay:.16s}
+  .paso.entra .op:nth-child(3){animation-delay:.2s}.paso.entra .op:nth-child(4){animation-delay:.24s}
+  .paso.entra .op:nth-child(5){animation-delay:.28s}.paso.entra .op:nth-child(6){animation-delay:.32s}
+}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.ops{margin-top:clamp(28px,4.5vh,52px);border-top:1px solid var(--hilo-c)}
+.op{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:84px;padding:18px 0;background:none;border:0;border-bottom:1px solid var(--hilo-c);text-align:left;cursor:pointer;color:var(--tinta)}
+.op .num{font:600 13px/1 var(--sans);color:var(--apagado);font-variant-numeric:tabular-nums;transition:color .3s}
+.op .txt{font:400 clamp(27px,2.8vw,38px)/1.05 var(--serif);transition:transform .45s var(--suave),color .3s}
+.op .fl{width:50px;height:50px;border-radius:50%;border:1px solid var(--hilo-c);display:grid;place-items:center;font:500 18px/1 var(--sans);transition:background .3s,color .3s,border-color .3s,transform .45s var(--suave)}
+.op:hover .txt{transform:translateX(8px)}
+.op:hover .num{color:var(--menta-o)}
+.op:hover .fl{background:var(--tinta);border-color:var(--tinta);color:var(--blanco)}
+.op[aria-pressed="true"] .txt{color:var(--menta-o)}
+.op[aria-pressed="true"] .num{color:var(--menta-o)}
+.op[aria-pressed="true"] .fl{background:var(--menta-o);border-color:var(--menta-o);color:var(--blanco)}
+
+.dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:clamp(28px,4.5vh,52px)}
+.dia{display:grid;gap:4px;justify-items:start;padding:16px 16px 14px;min-height:104px;border:1px solid var(--hilo-c);border-radius:16px;background:none;cursor:pointer;text-align:left;transition:border-color .3s,background .3s,color .3s,transform .35s var(--suave)}
+.dia .s{color:var(--gris);font-size:14px;font-weight:500;transition:color .3s}
+.dia .n{font:400 40px/1 var(--serif)}
+.dia:hover{border-color:var(--tinta);transform:translateY(-3px)}
+.dia[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--blanco)}
+.dia[aria-pressed="true"] .s{color:var(--menta)}
+
+.campos{display:grid;gap:26px;margin-top:clamp(28px,4.5vh,52px)}
+.campo{display:grid;gap:6px}
+.campo label{font-weight:600;font-size:14px;color:var(--gris)}
+.campo input{width:100%;min-height:64px;padding:0 2px;border:0;border-bottom:1px solid var(--hilo-c);border-radius:0;font:400 clamp(26px,2.4vw,32px)/1 var(--serif);color:var(--tinta);background:none;transition:border-color .3s}
+.campo input:focus{outline:none;border-color:var(--menta-o);box-shadow:0 1px 0 var(--menta-o)}
+.campo .err{color:#a1281d;font-size:14px;min-height:1.2em}
+
+.boton{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.8em;min-height:60px;padding:0 32px;border-radius:999px;border:1px solid var(--tinta);background:var(--tinta);color:var(--blanco);font:600 16px/1 var(--sans);text-decoration:none;cursor:pointer;transition:border-color .35s,color .35s}
+.boton::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--menta-o);transform:translateY(101%);transition:transform .45s var(--suave)}
+.boton:hover::before{transform:none}
+.boton:hover{border-color:var(--menta-o)}
+.boton .fl{transition:transform .35s var(--suave)}
+.boton:hover .fl{transform:translateX(4px)}
+.boton.claro{background:none;color:var(--tinta);border-color:var(--hilo-c)}
+.boton.claro::before{background:var(--tinta)}
+.boton.claro:hover{color:var(--blanco);border-color:var(--tinta)}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+
+.resumen{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 32px;margin:clamp(28px,4.5vh,44px) 0 0;padding:26px 0;border-top:1px solid var(--hilo-c);border-bottom:1px solid var(--hilo-c)}
+.resumen dt{color:var(--gris)}
+.resumen dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.nota{color:var(--gris);font-size:15px;margin-top:20px;max-width:34em}
+.listo{display:inline-flex;align-items:center;gap:10px;color:var(--menta-o);font-weight:600;margin-bottom:20px}
+.listo::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--menta);box-shadow:0 0 0 6px rgba(143,220,200,.3)}
+
+.ayuda{padding:24px 0 32px;border-top:1px solid var(--hilo-c);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;color:var(--gris);font-size:15px}
+.ayuda a{color:var(--tinta);font-weight:600;text-decoration:none;border-bottom:1px solid var(--hilo-c);transition:border-color .3s}
+.ayuda a:hover{border-color:var(--menta-o)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel" aria-hidden="true">
+    <img class="ver" src="fotos/trio-carbon-v.jpg" alt="">
+    <img src="fotos/trio-carbon-v.jpg" alt="">
+    <div class="panel-txt" id="panel-txt">
+      <p class="esp" id="panel-esp">Condental</p>
+      <p class="doc" id="panel-doc">Especialistas en tu sonrisa.</p>
+    </div>
+  </aside>
+
+  <main class="flujo">
+    <header class="top">
+      <a class="marca" href="index.html" aria-label="Condental, volver al inicio">
+        <svg viewBox="0 0 40 46" aria-hidden="true"><defs><linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fe3d2"/><stop offset="1" stop-color="#2f9e87"/></linearGradient></defs><path d="M4 18C4 6 26 6 26 18V26C26 33 19 39 15 43C11 39 4 33 4 26Z" fill="url(#lm)" opacity=".75"/><path d="M14 18C14 6 36 6 36 18V26C36 33 29 39 25 43C21 39 14 33 14 26Z" fill="url(#lm)" opacity=".75"/></svg>
+        Condental
+      </a>
+      <button type="button" class="atras" id="atras" hidden>← Atrás</button>
+    </header>
+
+    <div class="linea progreso" id="progreso" role="progressbar" aria-label="Avance de tu solicitud" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>C</span><span>O</span><span>N</span><span>D</span><span>E</span><span>N</span><span>T</span><span>A</span><span>L</span></div>
+    <div class="contador" aria-hidden="true"><span id="cuenta">Paso 1</span><span>Valoración en Condental</span></div>
+    <div class="quien" id="quien" hidden><img id="quien-foto" src="" alt=""><span><small id="quien-esp"></small><b id="quien-doc"></b></span></div>
+
+    <section class="paso" id="paso" aria-live="polite">
+      <h1 tabindex="-1">¿Qué te gustaría resolver?</h1>
+    </section>
+
+    <footer class="ayuda">
+      <span>Magnolia 24, Jardines de Durango</span>
+      <a href="https://wa.me/526181037771">¿Ya eres paciente? Escríbenos por WhatsApp</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+{
+  const WA = '526181037771';
+  const M = {
+    faltan:   { t: 'Me faltan dientes', esp: 'Prostodoncia', doc: 'edgar' },
+    estetica: { t: 'Quiero mejorar mi sonrisa', esp: 'Estética dental', doc: 'edgar' },
+    orto:     { t: 'Tengo los dientes chuecos', esp: 'Ortodoncia', doc: 'eder' },
+    dolor:    { t: 'Tengo dolor o una muela dañada', esp: 'Endodoncia', doc: 'oscar' },
+    infantil: { t: 'Es para mi hijo o hija', esp: 'Odontología infantil' },
+    otro:     { t: 'Otra cosa o todavía no sé' }
+  };
+  const DOC = {
+    edgar: { n: 'Dr. Edgar Rivera Conde', f: 'fotos/edgar-bn.jpg', c: 'fotos/edgar-cerca.jpg' },
+    eder:  { n: 'Dr. Eder Rivera Conde',  f: 'fotos/eder-bn.jpg',  c: 'fotos/eder-cerca.jpg' },
+    oscar: { n: 'Dr. Oscar Rivera Conde', f: 'fotos/oscar-bn.jpg', c: 'fotos/oscar-cerca.jpg' }
+  };
+  const RAMAS = {
+    faltan: [
+      { id: 'cuantos', q: '¿Cuántos dientes te faltan?', o: ['Uno', 'Varios', 'Todos o casi todos'], k: 'Dientes que faltan' },
+      { id: 'placa', q: '¿Hoy usas placa o dentadura removible?', o: ['Sí', 'No'], k: 'Usa placa removible' }
+    ],
+    estetica: [
+      { id: 'cambiar', q: '¿Qué te gustaría cambiar?', o: ['El color', 'La forma o el tamaño', 'Están desgastados o rotos', 'Tengo espacios', 'Un poco de todo'], k: 'Quiere cambiar' },
+      { id: 'fecha', q: '¿Tienes una fecha en mente?', s: 'Una boda, un viaje, una foto importante.', o: ['Sí, tengo un evento próximo', 'No, sin prisa'], k: 'Fecha en mente' }
+    ],
+    orto: [
+      { id: 'quien', q: '¿Para quién es?', o: ['Para mí', 'Para mi hijo o hija'], k: 'Es para' },
+      { id: 'brackets', q: '¿Has usado brackets antes?', o: ['Sí', 'No'], k: 'Usó brackets antes' }
+    ],
+    dolor: [
+      { id: 'urgente', tipo: 'urgente' },
+      { id: 'desde', q: '¿Desde cuándo te duele?', o: ['Desde hoy', 'Hace unos días', 'Más de una semana'], k: 'Le duele' }
+    ],
+    infantil: [
+      { id: 'edad', q: '¿Qué edad tiene?', o: ['Menos de 6 años', 'De 6 a 12 años', '13 años o más'], k: 'Edad' },
+      { id: 'primera', q: '¿Es su primera visita al dentista?', o: ['Sí', 'No'], k: 'Primera visita al dentista' }
+    ],
+    otro: []
+  };
+  const FINAL = [
+    { id: 'dia', tipo: 'dia' },
+    { id: 'hora', q: '¿En qué horario?', s: 'Te confirmamos la hora exacta por WhatsApp.', o: ['Mañana', 'Mediodía', 'Tarde'], k: 'Horario' },
+    { id: 'datos', tipo: 'datos' },
+    { id: 'resumen', tipo: 'resumen' }
+  ];
+
+  let s = { i: 0, r: {}, nombre: '', tel: '', enviado: false };
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const camino = () => [{ id: 'motivo', tipo: 'motivo' }, ...(RAMAS[s.r.motivo] || [{}, {}]), ...FINAL];
+
+  // feriados oficiales en México: fijos y lunes movibles (febrero, marzo, noviembre)
+  const lunes = (anio, mes, n) => { const d = new Date(anio, mes, 1); const off = (8 - d.getDay()) % 7; return 1 + off + (n - 1) * 7; };
+  const feriado = d => {
+    const m = d.getMonth(), dd = d.getDate(), a = d.getFullYear();
+    if ((m === 0 && dd === 1) || (m === 4 && dd === 1) || (m === 8 && dd === 16) || (m === 11 && dd === 25)) return true;
+    return (m === 1 && dd === lunes(a, 1, 1)) || (m === 2 && dd === lunes(a, 2, 3)) || (m === 10 && dd === lunes(a, 10, 3));
+  };
+
+  // días: los próximos 12 días de lunes a sábado, desde mañana, sin feriados
+  const dias = () => {
+    const out = [], d = new Date();
+    d.setHours(12, 0, 0, 0);
+    while (out.length < 12) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() === 0 || feriado(d)) continue;
+      const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      out.push({
+        v,
+        s: d.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', ''),
+        n: d.getDate(),
+        m: d.toLocaleDateString('es-MX', { month: 'short' }).replace('.', ''),
+        largo: d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
+      });
+    }
+    return out;
+  };
+
+  const mensaje = () => {
+    const L = ['Hola, quiero agendar una valoración en Condental.', '', 'Motivo: ' + M[s.r.motivo].t];
+    (RAMAS[s.r.motivo] || []).forEach(p => { if (p.k && s.r[p.id]) L.push(p.k + ': ' + s.r[p.id]); });
+    L.push('Día: ' + s.r.diaTxt, 'Horario: ' + s.r.hora, 'Nombre: ' + s.nombre, 'WhatsApp: ' + s.tel);
+    return L.join('\n');
+  };
+  const wa = txt => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
+
+  const opciones = (id, lista) => '<div class="ops">' + lista.map((o, i) =>
+    `<button type="button" class="op" data-id="${id}" data-v="${esc(o.v ?? o)}" aria-pressed="${s.r[id] === (o.v ?? o)}"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="txt">${esc(o.t ?? o)}</span><span class="fl" aria-hidden="true">→</span></button>`
+  ).join('') + '</div>';
+
+  const vistas = {
+    motivo: () => `<h1 tabindex="-1">¿Qué te gustaría resolver?</h1>
+      <p class="sub">Elige una opción. Toma menos de un minuto.</p>
+      ${opciones('motivo', Object.keys(M).map(k => ({ v: k, t: M[k].t })))}`,
+    urgente: () => `<h1 tabindex="-1">Si tienes dolor, escríbenos ahora.</h1>
+      <p class="sub">Por WhatsApp es más rápido. Cuéntanos qué sientes y desde cuándo.</p>
+      <div class="acciones">
+        <a class="boton" href="${wa('Hola, tengo dolor de muela y me gustaría que me revisaran.')}">Escribir por WhatsApp <span class="fl" aria-hidden="true">→</span></a>
+        <button type="button" class="boton claro" id="seguir">Prefiero agendar valoración</button>
+      </div>`,
+    dia: () => `<h1 tabindex="-1">¿Qué día te queda mejor?</h1>
+      <p class="sub">Te confirmamos la disponibilidad por WhatsApp.</p>
+      <div class="dias">${dias().map(d =>
+        `<button type="button" class="dia" data-v="${d.v}" data-largo="${esc(d.largo)}" aria-pressed="${s.r.dia === d.v}" aria-label="${esc(d.largo)}"><span class="s">${esc(d.s)}</span><span class="n">${d.n}</span><span class="s">${esc(d.m)}</span></button>`
+      ).join('')}</div>`,
+    datos: () => `<h1 tabindex="-1">¿A nombre de quién?</h1>
+      <form class="campos" id="form-datos" novalidate>
+        <div class="campo"><label for="nombre">Nombre completo</label>
+          <input id="nombre" name="nombre" autocomplete="name" value="${esc(s.nombre)}" required>
+          <span class="err" id="err-nombre"></span></div>
+        <div class="campo"><label for="tel">WhatsApp, 10 dígitos</label>
+          <input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(s.tel)}" required>
+          <span class="err" id="err-tel"></span></div>
+        <div><button class="boton" type="submit">Continuar <span class="fl" aria-hidden="true">→</span></button></div>
+      </form>`,
+    resumen: () => {
+      const filas = [['Motivo', M[s.r.motivo].t]];
+      (RAMAS[s.r.motivo] || []).forEach(p => { if (p.k && s.r[p.id]) filas.push([p.k, s.r[p.id]]); });
+      filas.push(['Día', s.r.diaTxt], ['Horario', s.r.hora], ['Nombre', s.nombre], ['WhatsApp', s.tel]);
+      return `${s.enviado ? '<p class="listo">Se abrió WhatsApp con tu mensaje</p>' : ''}
+        <h1 tabindex="-1">${s.enviado ? 'Solo falta que lo envíes.' : 'Revisa tu solicitud.'}</h1>
+        <dl class="resumen">${filas.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+        <div class="acciones">
+          <a class="boton" id="enviar" href="${wa(mensaje())}">${s.enviado ? 'Abrir WhatsApp de nuevo' : 'Enviar por WhatsApp'} <span class="fl" aria-hidden="true">→</span></a>
+          ${s.enviado ? '<a class="boton claro" href="index.html">Volver al inicio</a>' : ''}
+        </div>
+        <p class="nota">Tu solicitud llega al WhatsApp de Condental, 618 103 7771. Ahí te confirmamos día y hora. Si quieres, adjunta una foto de tu sonrisa.</p>`;
+    }
+  };
+
+  // el panel cambia de foto con un fundido entre dos capas
+  const capas = [...document.querySelectorAll('.panel img')];
+  let quietoTxt;
+  const panel = () => {
+    const m = M[s.r.motivo], paso = camino()[s.i];
+    const doc = m && m.doc && paso.tipo !== 'resumen' ? DOC[m.doc] : null;
+    const foto = doc ? doc.f : 'fotos/trio-carbon-v.jpg';
+    const esp = doc ? m.esp : (m && m.esp ? m.esp : 'Condental');
+    const nom = doc ? doc.n : 'Especialistas en tu sonrisa.';
+    const visible = capas.find(c => c.classList.contains('ver'));
+    if (!visible.src.endsWith(foto)) {
+      const otra = capas.find(c => c !== visible);
+      otra.onload = () => { otra.classList.add('ver'); visible.classList.remove('ver'); };
+      otra.src = foto;
+    }
+    if ($('panel-doc').textContent !== nom) {
+      $('panel-txt').classList.add('cambia');
+      clearTimeout(quietoTxt);
+      quietoTxt = setTimeout(() => { $('panel-esp').textContent = esp; $('panel-doc').textContent = nom; $('panel-txt').classList.remove('cambia'); }, 250);
+    }
+    $('quien').hidden = !doc;
+    if (doc) {
+      if (!$('quien-foto').src.endsWith(doc.c)) $('quien-foto').src = doc.c;
+      $('quien-esp').textContent = m.esp;
+      $('quien-doc').textContent = doc.n;
+    }
+  };
+
+  const progreso = () => {
+    const total = camino().length - 1;
+    const p = Math.round(s.i / total * 100);
+    const n = Math.round(s.i / total * 9);
+    $('progreso').style.setProperty('--p', p + '%');
+    $('progreso').setAttribute('aria-valuenow', p);
+    [...$('progreso').children].forEach((el, i) => el.classList.toggle('on', i < n));
+    $('cuenta').textContent = s.i === total ? 'Listo para enviar' : 'Paso ' + (s.i + 1) + ' de ' + total;
+  };
+
+  const render = (enfocar) => {
+    const paso = camino()[s.i];
+    const vista = vistas[paso.tipo] || (() => `<h1 tabindex="-1">${esc(paso.q)}</h1>${paso.s ? `<p class="sub">${esc(paso.s)}</p>` : ''}${opciones(paso.id, paso.o)}`);
+    $('paso').innerHTML = vista();
+    $('paso').classList.remove('entra'); void $('paso').offsetWidth; $('paso').classList.add('entra');
+    $('atras').hidden = s.i === 0;
+    panel(); progreso();
+    if (enfocar) $('paso').querySelector('h1').focus({ preventScroll: true });
+    if (enfocar) window.scrollTo(0, 0);
+  };
+
+  const ir = i => { s.i = Math.max(0, Math.min(camino().length - 1, i)); render(true); };
+
+  $('paso').addEventListener('click', e => {
+    const op = e.target.closest('.op');
+    if (op) {
+      const { id, v } = op.dataset;
+      if (id === 'motivo' && s.r.motivo !== v) s.r = {};
+      s.r[id] = v;
+      $('paso').querySelectorAll('.op').forEach(b => b.setAttribute('aria-pressed', b === op));
+      setTimeout(() => ir(s.i + 1), 180);
+      return;
+    }
+    const dia = e.target.closest('.dia');
+    if (dia) {
+      s.r.dia = dia.dataset.v; s.r.diaTxt = dia.dataset.largo;
+      $('paso').querySelectorAll('.dia').forEach(b => b.setAttribute('aria-pressed', b === dia));
+      setTimeout(() => ir(s.i + 1), 180);
+      return;
+    }
+    if (e.target.closest('#seguir')) { ir(s.i + 1); return; }
+    if (e.target.closest('#enviar')) { s.enviado = true; setTimeout(() => render(false), 300); }
+  });
+
+  $('paso').addEventListener('input', e => {
+    if (e.target.id === 'nombre') s.nombre = e.target.value;
+    if (e.target.id === 'tel') s.tel = e.target.value;
+  });
+
+  $('paso').addEventListener('submit', e => {
+    e.preventDefault();
+    const nombre = s.nombre.trim(), digitos = s.tel.replace(/\D/g, '');
+    $('err-nombre').textContent = nombre.length < 2 ? 'Escribe tu nombre.' : '';
+    $('err-tel').textContent = digitos.length !== 10 ? 'Escribe los 10 dígitos de tu WhatsApp.' : '';
+    if (nombre.length < 2) { $('nombre').focus(); return; }
+    if (digitos.length !== 10) { $('tel').focus(); return; }
+    s.nombre = nombre;
+    s.tel = digitos.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+    ir(s.i + 1);
+  });
+
+  $('atras').addEventListener('click', () => ir(s.i - 1));
+
+  const start = d => {
+    if (d && d.r) s = Object.assign(s, d);
+    else {
+      const h = location.hash.slice(1);
+      if (M[h]) { s.r = { motivo: h }; s.i = 1; }
+    }
+    render(false);
+  };
+  window.claude?.hot?.snapshot?.(() => s);
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
